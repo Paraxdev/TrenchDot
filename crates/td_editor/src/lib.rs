@@ -268,6 +268,10 @@ pub fn convert(c: &Convert) -> Result<(), String> {
 
 pub fn run(args: CliArgs) -> eframe::Result {
     legacy::migrate_settings(args.default_prefs);
+    if !args.default_prefs {
+        log_crashes();
+    }
+
     updater::exe();
     let mut viewport =
         egui::ViewportBuilder::default().with_title("TrenchDot").with_icon(brand::icon()).with_inner_size([1600.0, 960.0]).with_min_inner_size([800.0, 500.0]);
@@ -286,8 +290,33 @@ pub fn run(args: CliArgs) -> eframe::Result {
         ..Default::default()
     };
     let result = eframe::run_native(APP_ID, options, Box::new(move |cc| Ok(Box::new(app::App::new(cc, args)))));
+    if let Err(e) = &result {
+        crash_log(&format!("TrenchDot {VERSION} could not open its window: {e}"));
+    }
+
     updater::restart_if_asked();
     result
+}
+
+/// Release builds on Windows have no console, so a panic or a failed start would vanish without this file.
+fn crash_log(text: &str) {
+    use std::io::Write;
+    let Some(dir) = eframe::storage_dir(APP_ID) else { return };
+    let _ = std::fs::create_dir_all(&dir);
+    let file = std::fs::OpenOptions::new().create(true).append(true).open(dir.join("crash.log"));
+    let _ = file.and_then(|mut f| writeln!(f, "{text}"));
+}
+
+fn log_crashes() {
+    let default = std::panic::take_hook();
+    std::panic::set_hook(Box::new(move |info| {
+        default(info);
+        crash_log(&format!(
+            "TrenchDot {VERSION} panicked: {info}
+{}",
+            std::backtrace::Backtrace::force_capture()
+        ));
+    }));
 }
 
 /// What a `--default-prefs` run keeps instead of the user's own settings.

@@ -23,6 +23,10 @@ and exits.
 An unknown option, or one missing its value, prints an error and exits with code 2, no window opens. A conversion or
 export that fails prints why and exits with code 1.
 
+On Windows the editor opens no console window of its own. Started from a terminal, it prints there. If it closes
+or fails to open its window, it writes why to `crash.log` in `%APPDATA%\TrenchDot\data`, on Linux in
+`~/.local/share/trenchdot` and on macOS in `~/Library/Application Support/TrenchDot`. Attach that file to a bug report.
+
 The conversions and exports never open a window, so they're safe in scripts and git hooks, see
 [Map files in git](development.md#map-files-in-git).
 
