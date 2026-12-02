@@ -2181,7 +2181,7 @@ impl EditorState {
         if let Some(addon) = &game.addon_version
             && crate::addon_install::mismatched(addon)
         {
-            eprintln!("TrenchDot: info: the addon's plugin.cfg is v{addon}, the editor is v{}; update the addon submodule to match", crate::VERSION);
+            eprintln!("TrenchDot: info: the project's addon is v{addon}, the editor is v{}, the setup window offers to update it", crate::VERSION);
         }
 
         self.materials.rescan(&game);
