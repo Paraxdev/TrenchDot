@@ -1047,6 +1047,8 @@ impl App {
 
     pub fn new(cc: &eframe::CreationContext, args: CliArgs) -> Self {
         let render_state = cc.wgpu_render_state.as_ref().expect("TrenchDot requires the wgpu renderer");
+        let gpu = render_state.adapter.get_info();
+        crate::run_log::line(&format!("graphics: {} ({:?}, {:?}), driver {} {}", gpu.name, gpu.backend, gpu.device_type, gpu.driver, gpu.driver_info));
         let mut prefs: Prefs = if args.default_prefs { Prefs::default() } else { cc.storage.and_then(|s| eframe::get_value(s, "prefs")).unwrap_or_default() };
         let keep_prefs = !args.default_prefs;
         let run_ports = [(args.live_link_port, &mut prefs.live_link_port), (args.hot_reload_port, &mut prefs.hot_reload_port)]
@@ -3350,6 +3352,7 @@ impl App {
         let Some(reason) = self.renderer.lost() else { return };
         let saved = self.state.autosave_before_exit();
         eprintln!("TrenchDot: the graphics device was lost ({reason}), autosaved {saved:?}");
+        crate::run_log::line(&format!("the graphics device was lost ({reason}), autosaved {saved:?}"));
         if !self.offscreen {
             rfd::MessageDialog::new()
                 .set_level(rfd::MessageLevel::Error)

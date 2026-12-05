@@ -51,6 +51,7 @@ pub mod prefab_panel;
 pub mod prefabs;
 pub mod random_fill;
 pub mod roof_dialog;
+pub mod run_log;
 pub mod scatter_panel;
 pub mod scatter_tool;
 pub mod scene;
@@ -269,7 +270,7 @@ pub fn convert(c: &Convert) -> Result<(), String> {
 pub fn run(args: CliArgs) -> eframe::Result {
     legacy::migrate_settings(args.default_prefs);
     if !args.default_prefs {
-        log_crashes();
+        start_log();
     }
 
     updater::exe();
@@ -289,30 +290,39 @@ pub fn run(args: CliArgs) -> eframe::Result {
         persistence_path: args.default_prefs.then(default_prefs_store),
         ..Default::default()
     };
-    let result = eframe::run_native(APP_ID, options, Box::new(move |cc| Ok(Box::new(app::App::new(cc, args)))));
-    if let Err(e) = &result {
-        crash_log(&format!("TrenchDot {VERSION} could not open its window: {e}"));
+    run_log::line("opening the window");
+    let result = eframe::run_native(
+        APP_ID,
+        options,
+        Box::new(move |cc| {
+            let app = app::App::new(cc, args);
+            run_log::line("window ready");
+            Ok(Box::new(app))
+        }),
+    );
+    match &result {
+        Ok(()) => run_log::line("closed"),
+        Err(e) => run_log::line(&format!("could not open the window: {e}")),
     }
 
     updater::restart_if_asked();
     result
 }
 
-/// Release builds on Windows have no console, so a panic or a failed start would vanish without this file.
-fn crash_log(text: &str) {
-    use std::io::Write;
+fn start_log() {
     let Some(dir) = eframe::storage_dir(APP_ID) else { return };
-    let _ = std::fs::create_dir_all(&dir);
-    let file = std::fs::OpenOptions::new().create(true).append(true).open(dir.join("crash.log"));
-    let _ = file.and_then(|mut f| writeln!(f, "{text}"));
-}
+    let args: Vec<String> = std::env::args().skip(1).collect();
+    let header = format!("TrenchDot {VERSION} on {} {}, arguments: {args:?}", std::env::consts::OS, std::env::consts::ARCH);
+    if let Err(e) = run_log::start(&dir, &header) {
+        eprintln!("TrenchDot: could not start {}: {e}", dir.join(run_log::FILE).display());
+        return;
+    }
 
-fn log_crashes() {
     let default = std::panic::take_hook();
     std::panic::set_hook(Box::new(move |info| {
         default(info);
-        crash_log(&format!(
-            "TrenchDot {VERSION} panicked: {info}
+        run_log::line(&format!(
+            "panicked: {info}
 {}",
             std::backtrace::Backtrace::force_capture()
         ));
