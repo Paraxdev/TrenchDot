@@ -227,6 +227,28 @@ pub fn elide_start(ui: &Ui, text: &str, font: &FontId, width: f32) -> String {
     format!("…{}", &text[start..])
 }
 
+/// The start of `text` that fits in `width` before an ellipsis.
+pub fn elide_end(ui: &Ui, text: &str, font: &FontId, width: f32) -> String {
+    let measure = |s: &str| ui.fonts_mut(|f| f.layout_no_wrap(s.to_string(), font.clone(), Color32::WHITE).size().x);
+    if measure(text) <= width {
+        return text.to_string();
+    }
+
+    let mut room = width - measure("…");
+    let mut end = 0;
+    ui.fonts_mut(|f| {
+        for (i, c) in text.char_indices() {
+            room -= f.glyph_width(font, c);
+            if room < 0.0 {
+                break;
+            }
+
+            end = i + c.len_utf8();
+        }
+    });
+    format!("{}…", &text[..end])
+}
+
 /// A one line path field. egui shows an unfocused field from its start and cuts it mid glyph, which hides the file
 /// name, so until it has focus a path too long for it shows its end, with the whole path on hover.
 pub fn path_edit(ui: &mut Ui, id_salt: &str, path: &mut String, hint: &str, width: f32) -> egui::Response {
@@ -757,6 +779,23 @@ mod tests {
             assert!(path.ends_with(tail) && tail.ends_with("win64.exe"), "{shown}");
             let width = ui.fonts_mut(|f| f.layout_no_wrap(shown.clone(), font.clone(), Color32::WHITE).size().x);
             assert!(width <= 150.0, "{shown} is {width} wide");
+        });
+        ctx.end_pass().drop_without_applying_deltas();
+    }
+
+    #[test]
+    fn a_thumbnail_label_too_long_for_its_cell_keeps_its_start() {
+        let ctx = egui::Context::default();
+        ctx.begin_pass(egui::RawInput::default());
+        egui::Window::new("label").show(&ctx, |ui| {
+            let font = egui::FontId::proportional(11.0);
+            let name = "Floor_Brick_02-128x128";
+            assert_eq!(elide_end(ui, name, &font, 2000.0), name, "a name that fits stays whole");
+            let shown = elide_end(ui, name, &font, 70.0);
+            let head = shown.strip_suffix('…').unwrap_or_else(|| panic!("{shown} ends with an ellipsis"));
+            assert!(name.starts_with(head) && head.starts_with("Floor"), "{shown}");
+            let width = ui.fonts_mut(|f| f.layout_no_wrap(shown.clone(), font.clone(), Color32::WHITE).size().x);
+            assert!(width <= 70.0, "{shown} is {width} wide");
         });
         ctx.end_pass().drop_without_applying_deltas();
     }

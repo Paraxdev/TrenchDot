@@ -2183,13 +2183,9 @@ fn material_cell(ui: &mut Ui, state: &mut EditorState, name: &str, size: f32, la
 
     if label {
         let short = name.rsplit('/').next().unwrap_or(name);
-        ui.painter().text(
-            egui::pos2(rect.center().x, rect.max.y - 9.0),
-            egui::Align2::CENTER_CENTER,
-            short,
-            egui::FontId::proportional(11.0),
-            theme::colors().gray_6,
-        );
+        let font = egui::FontId::proportional(11.0);
+        let fitted = crate::widgets::elide_end(ui, short, &font, rect.width() - 6.0);
+        ui.painter().text(egui::pos2(rect.center().x, rect.max.y - 9.0), egui::Align2::CENTER_CENTER, fitted, font, theme::colors().gray_6);
     }
 
     resp
@@ -2445,13 +2441,9 @@ fn model_cell(ui: &mut Ui, selected: bool, entry: &crate::models::ModelEntry, si
     }
 
     let short = entry.name.rsplit('/').next().unwrap_or(&entry.name);
-    ui.painter().text(
-        egui::pos2(rect.center().x, rect.max.y - 9.0),
-        egui::Align2::CENTER_CENTER,
-        short,
-        egui::FontId::proportional(11.0),
-        theme::colors().gray_6,
-    );
+    let font = egui::FontId::proportional(11.0);
+    let fitted = crate::widgets::elide_end(ui, short, &font, rect.width() - 6.0);
+    ui.painter().text(egui::pos2(rect.center().x, rect.max.y - 9.0), egui::Align2::CENTER_CENTER, fitted, font, theme::colors().gray_6);
     resp.widget_info(|| egui::WidgetInfo::labeled(egui::WidgetType::Button, true, short));
     resp
 }
