@@ -1500,6 +1500,10 @@ impl Viewport {
             _ => None,
         };
         crate::transform_gizmo::paint(ui, &self.camera, self.rect, state, transforming);
+        if let Some(Drag::ScreenBox { start, end, .. }) = self.drag {
+            crate::selection_box::paint_rect(&painter, Rect::from_two_pos(start, end));
+        }
+
         if self.camera.kind.is_2d() {
             if !state.doc.selection.nodes.is_empty() {
                 let b = state.doc.map.bounds_of(state.doc.selection.nodes.iter().copied());
@@ -1511,9 +1515,6 @@ impl Viewport {
             }
 
             crate::selection_box::paint(&painter, &self.camera, self.rect, state);
-            if let Some(Drag::ScreenBox { start, end, .. }) = self.drag {
-                crate::selection_box::paint_rect(&painter, Rect::from_two_pos(start, end));
-            }
 
             // The pending size outlines the selected terrain, so its labels go on the other sides.
             if let Some(b) = crate::terrain_size::footprint(state) {
