@@ -30,8 +30,8 @@ pub const SPACING: f64 = 8.0;
 /// Most lattice points the box around the walls may hold, `MAX_POINTS` in trenchdot_void_cull.gd so both halves pick the
 /// same spacing.
 const BOX_POINTS: f64 = (1u64 << 24) as f64;
-/// Most lattice points the flood may reach before the cull is skipped. trenchdot_void_cull.gd budgets `FLOOD_WORK` steps
-/// instead, so the two give up at different sizes.
+/// Most lattice points the flood may reach before the cull is skipped, `MAX_REACHED` in trenchdot_void_cull.gd so both
+/// halves give up on the same maps.
 const WORK: usize = 3_000_000;
 /// How far a face sample sits in front of the face.
 const LIFT: f64 = 0.5;

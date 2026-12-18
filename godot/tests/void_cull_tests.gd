@@ -24,6 +24,7 @@ static func run(t) -> void:
 	_test_gap_keeps_faces_beyond(t)
 	_test_switch_values(t)
 	_test_size_of_the_gain(t)
+	_test_large_room_culls_like_the_editor(t)
 	_test_default_is_off(t)
 	_test_empty_solid_entity_is_no_seed(t)
 	_test_see_through_faces_are_not_candidates(t)
@@ -301,6 +302,17 @@ static func _test_size_of_the_gain(t) -> void:
 	var after := _triangles(data)
 	print("  void cull: %d triangles before, %d after, %d faces hidden, %.1f ms" % [before, after, hidden, took / 1000.0])
 	t.check(hidden > 0 and after < before, "a sealed multi room map drops its void faces")
+
+static func _test_large_room_culls_like_the_editor(t) -> void:
+	print("- a sealed room of about 2 million lattice points still culls, as the editor's preview does")
+	var log := WarningLog.new()
+	OS.add_logger(log)
+	var children := _shell(AABB(Vector3.ZERO, Vector3(1600, 400, 1600)), 10)
+	children.append(_start(50, Vector3(800, 64, 800)))
+	var data: TrenchDotData.ParseData = _build(_map(children))[0]
+	OS.remove_logger(log)
+	t.check(log.warnings.filter(func(w): return w.contains("too big")).is_empty(), "the flood finishes")
+	t.check(_shown_all(data.entities[0]) == 6, "only the six inner faces draw, got %d" % _shown_all(data.entities[0]))
 
 static func _test_default_is_off(t) -> void:
 	print("- a map without the key culls nothing")
