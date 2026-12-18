@@ -1611,6 +1611,7 @@
   "Pixel snap: dragged corners land on whole texture pixels": "像素吸附：拖动的角落在整数纹理像素上",
   "Show the hotspot rectangles of the texture": "显示纹理的热点矩形",
   "Box Select": "框选",
+  "the Select tool drags a selection box, not a brush": "选择工具拖动时画选框而不是画笔刷",
   "Box select: a plain drag on empty space selects corners instead of moving the faces": "框选：在空白处拖动会选择角，而不是移动面",
   "Gizmo": "小工具",
   "Move gizmo on the selected corners, a double click on a corner shows it too": "在所选角上显示移动小工具，双击角也会显示",

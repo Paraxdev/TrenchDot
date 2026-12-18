@@ -3105,6 +3105,9 @@ impl App {
                         .response
                         .on_hover_text(tr("The keys that fly the camera up and down while the right mouse button is held"));
                     ui.end_row();
+                    ui.label(tr("Box Select"));
+                    ui.checkbox(&mut p.box_select, tr("the Select tool drags a selection box, not a brush"));
+                    ui.end_row();
                     ui.label(tr("Tips on an empty map"));
                     ui.checkbox(&mut p.start_hints, "");
                     ui.end_row();

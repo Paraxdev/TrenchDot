@@ -1611,6 +1611,7 @@
   "Pixel snap: dragged corners land on whole texture pixels": "ピクセルスナップ：ドラッグしたコーナーが整数ピクセルに乗ります",
   "Show the hotspot rectangles of the texture": "テクスチャのホットスポット矩形を表示します",
   "Box Select": "矩形選択",
+  "the Select tool drags a selection box, not a brush": "選択ツールのドラッグでブラシではなく選択枠を描く",
   "Box select: a plain drag on empty space selects corners instead of moving the faces": "矩形選択：空き地のドラッグで面を動かさずコーナーを選びます",
   "Gizmo": "ギズモ",
   "Move gizmo on the selected corners, a double click on a corner shows it too": "選択コーナーに移動ギズモを出します。コーナーのダブルクリックでも出ます",

@@ -1611,6 +1611,7 @@
   "Pixel snap: dragged corners land on whole texture pixels": "Ajuste a píxel: las esquinas arrastradas caen en píxeles enteros",
   "Show the hotspot rectangles of the texture": "Muestra los rectángulos de hotspot de la textura",
   "Box Select": "Selección por caja",
+  "the Select tool drags a selection box, not a brush": "la herramienta Seleccionar arrastra una caja de selección, no un brush",
   "Box select: a plain drag on empty space selects corners instead of moving the faces": "Selección por caja: arrastrar en vacío elige esquinas en vez de mover las caras",
   "Gizmo": "Gizmo",
   "Move gizmo on the selected corners, a double click on a corner shows it too": "Gizmo de mover en las esquinas elegidas, un doble clic en una esquina también lo muestra",

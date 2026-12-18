@@ -1611,6 +1611,7 @@
   "Pixel snap: dragged corners land on whole texture pixels": "Привязка к пикселям: углы встают на целые пиксели текстуры",
   "Show the hotspot rectangles of the texture": "Показывает прямоугольники хотспотов текстуры",
   "Box Select": "Выбор рамкой",
+  "the Select tool drags a selection box, not a brush": "инструмент «Выделение» рисует рамку выделения, а не браш",
   "Box select: a plain drag on empty space selects corners instead of moving the faces": "Выбор рамкой: перетаскивание по пустому месту выбирает углы, а не двигает грани",
   "Gizmo": "Гизмо",
   "Move gizmo on the selected corners, a double click on a corner shows it too": "Гизмо перемещения на выбранных углах, двойной клик по углу тоже показывает его",

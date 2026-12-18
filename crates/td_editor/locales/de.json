@@ -1611,6 +1611,7 @@
   "Pixel snap: dragged corners land on whole texture pixels": "Pixel-Einrasten: gezogene Ecken landen auf ganzen Texturpixeln",
   "Show the hotspot rectangles of the texture": "Die Hotspot-Rechtecke der Textur anzeigen",
   "Box Select": "Rahmenauswahl",
+  "the Select tool drags a selection box, not a brush": "das Auswahlwerkzeug zieht einen Auswahlrahmen statt eines Brushes",
   "Box select: a plain drag on empty space selects corners instead of moving the faces": "Rahmenauswahl: Ziehen im Leeren wählt Ecken statt die Flächen zu verschieben",
   "Gizmo": "Gizmo",
   "Move gizmo on the selected corners, a double click on a corner shows it too": "Verschiebe-Gizmo an den gewählten Ecken, ein Doppelklick auf eine Ecke zeigt es auch",

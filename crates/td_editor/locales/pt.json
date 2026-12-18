@@ -1611,6 +1611,7 @@
   "Pixel snap: dragged corners land on whole texture pixels": "Encaixe em pixel: cantos arrastados caem em pixels inteiros",
   "Show the hotspot rectangles of the texture": "Mostra os retângulos de hotspot da textura",
   "Box Select": "Seleção por caixa",
+  "the Select tool drags a selection box, not a brush": "a ferramenta Selecionar arrasta uma caixa de seleção, não um brush",
   "Box select: a plain drag on empty space selects corners instead of moving the faces": "Seleção por caixa: arrastar no vazio escolhe cantos em vez de mover as faces",
   "Gizmo": "Gizmo",
   "Move gizmo on the selected corners, a double click on a corner shows it too": "Gizmo de mover nos cantos escolhidos, um duplo clique num canto também o mostra",

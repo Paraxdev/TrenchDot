@@ -44,7 +44,8 @@ your way, turn it off under *View > Transform Gizmo*.
 When you want to select by dragging, like in Blender, turn on *Edit > Select > Box Select* or press Alt+B. With the
 Select tool, a drag off the selection then draws a box on the screen instead of a brush, in the 3D view as well as the
 2D views. On release it selects every object lying wholly inside. Shift+drag adds to the selection and Ctrl+drag takes
-away from it. A click still selects as before, and Alt+B again goes back to drawing.
+away from it. A click still selects as before, and Alt+B again goes back to drawing. Box Select is also a row in
+*File > Preferences*, and it stays on the next time you start the editor, so you can leave drawing to the Brush tool.
 
 You can also draw one box without turning Box Select on. With the Select tool, hold Ctrl+Alt and drag off the selection,
 in any view and with any keymap preset. In a 2D view this box selects every object it touches, a slanted brush only where
