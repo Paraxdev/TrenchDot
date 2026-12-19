@@ -157,6 +157,8 @@ pub enum Action {
     ReloadProject,
     CreateBrushFromBounds,
     Nudge(DVec3),
+    /// TrenchBroom's Ctrl+arrows, a copy of the selection moved by the offset.
+    DuplicateMove(DVec3),
     CreatePrefab,
     InsertPrefab,
     ExplodeInstances,
@@ -414,6 +416,7 @@ impl Action {
             Action::ReloadProject => en!("Reload Game Config"),
             Action::CreateBrushFromBounds => en!("Box from Last Bounds"),
             Action::Nudge(_) => en!("Nudge by Grid"),
+            Action::DuplicateMove(_) => en!("Duplicate and Move"),
             Action::CreatePrefab => en!("Create Prefab from Selection"),
             Action::InsertPrefab => en!("Insert Prefab"),
             Action::ExplodeInstances => en!("Explode Prefab Instance"),
@@ -1289,6 +1292,7 @@ fn run(state: &mut EditorState, action: Action, ctx: &egui::Context) {
             | Action::DropToFloor
             | Action::SnapToWall
             | Action::Nudge(_)
+            | Action::DuplicateMove(_)
             | Action::Duplicate
     ) {
         state.last_repeatable = Some(action.clone());
@@ -1418,6 +1422,9 @@ fn run(state: &mut EditorState, action: Action, ctx: &egui::Context) {
         Action::Duplicate if state.doc.selection.nodes.is_empty() => state.fail_status(msg!("Nothing to duplicate")),
         Action::Duplicate => {
             let offset = DVec3::new(grid, 0.0, grid);
+            state.doc.edit("Duplicate", |m, s| ops::duplicate_selection(m, s, offset, opts));
+        }
+        Action::DuplicateMove(offset) => {
             state.doc.edit("Duplicate", |m, s| ops::duplicate_selection(m, s, offset, opts));
         }
         Action::DuplicateLinked => {
@@ -3577,6 +3584,24 @@ mod tests {
         assert_eq!(state.doc.map.layers.len(), layers + 1);
         execute(&mut state, Action::ScatterPreset("rocks".into()), &egui::Context::default());
         assert_eq!(state.doc.map.scatter(state.active_scatter.unwrap()).unwrap().name, "rocks 2", "a second one gets its own name");
+    }
+
+    #[test]
+    fn duplicate_move_leaves_the_original_and_moves_the_copy_in_one_step() {
+        let mut state = EditorState::new(Default::default());
+        let ctx = egui::Context::default();
+        execute(&mut state, Action::CreateBrushFromBounds, &ctx);
+        let original: Vec<NodeId> = state.doc.selection.nodes.iter().copied().collect();
+        let before = state.doc.map.bounds_of(original.iter().copied());
+        let undo_before = state.doc.history.undo_labels().count();
+        execute(&mut state, Action::DuplicateMove(DVec3::new(0.0, 0.0, -16.0)), &ctx);
+        assert_eq!(state.doc.map.bounds_of(original.iter().copied()), before);
+        let copy = state.doc.map.bounds_of(state.doc.selection.nodes.iter().copied());
+        assert!(!state.doc.selection.nodes.contains(&original[0]), "the copy is selected");
+        assert_eq!(copy.min, before.min + DVec3::new(0.0, 0.0, -16.0));
+        assert_eq!(state.doc.history.undo_labels().count(), undo_before + 1);
+        execute(&mut state, Action::RepeatLast, &ctx);
+        assert_eq!(state.doc.map.bounds_of(state.doc.selection.nodes.iter().copied()).min, before.min + DVec3::new(0.0, 0.0, -32.0));
     }
 
     #[test]

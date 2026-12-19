@@ -46,8 +46,26 @@ fn table(column: &str) -> Table {
 }
 
 /// Keys the page lists that the keymap does not hold: nudges and the clipboard, which the window handles as events.
-const UNBOUND: [&str; 12] =
-    ["Arrows", "Page Up", "Page Down", "Alt+Left", "Alt+Right", "Alt+Up", "Alt+Down", "Alt+Page Up", "Alt+Page Down", "Ctrl+X", "Ctrl+C", "Ctrl+V"];
+const UNBOUND: [&str; 18] = [
+    "Arrows",
+    "Page Up",
+    "Page Down",
+    "Alt+Left",
+    "Alt+Right",
+    "Alt+Up",
+    "Alt+Down",
+    "Alt+Page Up",
+    "Alt+Page Down",
+    "Ctrl+Left",
+    "Ctrl+Right",
+    "Ctrl+Up",
+    "Ctrl+Down",
+    "Ctrl+Page Up",
+    "Ctrl+Page Down",
+    "Ctrl+X",
+    "Ctrl+C",
+    "Ctrl+V",
+];
 
 /// Bound, but explained in the text above the tables because it steps through several things.
 const IN_PROSE: [&str; 1] = ["Escape"];

@@ -484,7 +484,8 @@ impl Viewport {
             }
 
             if offset != DVec3::ZERO {
-                cx.actions.push(Action::Nudge(offset * grid));
+                let copy = cx.state.prefs.keymap_preset == "trenchbroom" && i.modifiers.command && !i.modifiers.shift;
+                cx.actions.push(if copy { Action::DuplicateMove(offset * grid) } else { Action::Nudge(offset * grid) });
             }
         });
     }
