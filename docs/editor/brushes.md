@@ -576,7 +576,8 @@ Generator.
 4. Click **Create**.
 
 The new shape stays selected, so you can change an option and click **Create** again to swap it for the next try,
-for example to go through a few rock seeds. Under the options the dialog counts the objects and triangles it would
+for example to go through a few rock seeds. Each try builds from the box you started with, even when the last one
+came out smaller, like a flat arch, and the dialog notes under the bounds that they are that box. Under the options the dialog counts the objects and triangles it would
 make. The triangle count turns yellow past 10,000, since a shape that heavy can slow the editor down.
 
 To reuse a shape you have tuned, such as a pillar or a rock you like, type a name in the field next to **Preset** at

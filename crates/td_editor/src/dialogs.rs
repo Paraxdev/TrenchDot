@@ -1351,6 +1351,9 @@ impl ShapeDialog {
                 ui.label(RichText::new(tr(en!("Drag in a 2D view to draw the box, or drag its sides"))).weak());
             } else {
                 ui.label(bounds_label(self.kind, &bounds, tr(en!("replaces selection"))));
+                if state.doc.map.bounds_of(sources.iter().copied()) != bounds {
+                    ui.label(RichText::new(tr(en!("The box the selected shape was made from, not the shape's own"))).weak());
+                }
             }
 
             let key = self.key(&bounds, &state.current_material);
@@ -2621,10 +2624,19 @@ mod tests {
         }
 
         let label = "Bounds 192 x 128 x 128 (replaces selection)";
+        let hint = "The box the selected shape was made from, not the shape's own";
         let shows_box = |dialog: &mut ShapeDialog, state: &mut EditorState, time: &mut f64| {
-            shape_frame(&ctx, dialog, state, time, vec![]).iter().any(|(text, ..)| text == label)
+            let texts: Vec<String> = shape_frame(&ctx, dialog, state, time, vec![]).into_iter().map(|(text, ..)| text).collect();
+            let shown = texts.iter().any(|t| t == label);
+            if !texts.iter().any(|t| t.starts_with("Bounds ")) {
+                return false;
+            }
+
+            assert_eq!(texts.iter().any(|t| t == hint), shown && made_bounds(state) != source, "{texts:?}");
+            shown
         };
         assert_eq!(made_bounds(&state), source);
+        assert!(shows_box(&mut dialog, &mut state, &mut time), "the half ellipse fills its box, so no hint");
         state.undo();
         assert!(made_bounds(&state).size().y < 40.0, "the undo brings back the 60 degree arch");
         assert!(shows_box(&mut dialog, &mut state, &mut time), "and the dialog still offers the box it came from");

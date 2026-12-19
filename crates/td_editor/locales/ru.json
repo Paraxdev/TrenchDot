@@ -520,6 +520,7 @@
   "standing": "стоя",
   "lying": "лёжа",
   "replaces selection": "заменяет выделение",
+  "The box the selected shape was made from, not the shape's own": "Коробка, из которой создана выбранная форма, а не коробка самой формы",
   "Starts at {x} {y} {z} ({source})": "Начало в {x} {y} {z} ({source})",
   "Bounds {x} x {y} x {z} ({source})": "Габариты {x} x {y} x {z} ({source})",
   "{n} object": { "one": "{n} объект", "few": "{n} объекта", "many": "{n} объектов" },

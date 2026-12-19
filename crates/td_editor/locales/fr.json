@@ -520,6 +520,7 @@
   "standing": "debout",
   "lying": "couché",
   "replaces selection": "remplace la sélection",
+  "The box the selected shape was made from, not the shape's own": "La boîte d'où vient la forme sélectionnée, pas celle de la forme elle-même",
   "Starts at {x} {y} {z} ({source})": "Commence à {x} {y} {z} ({source})",
   "Bounds {x} x {y} x {z} ({source})": "Limites {x} x {y} x {z} ({source})",
   "{n} object": { "one": "{n} objet", "other": "{n} objets" },

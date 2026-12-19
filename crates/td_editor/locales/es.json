@@ -520,6 +520,7 @@
   "standing": "de pie",
   "lying": "tumbado",
   "replaces selection": "reemplaza la selección",
+  "The box the selected shape was made from, not the shape's own": "La caja de la que se creó la forma seleccionada, no la de la propia forma",
   "Starts at {x} {y} {z} ({source})": "Empieza en {x} {y} {z} ({source})",
   "Bounds {x} x {y} x {z} ({source})": "Límites {x} x {y} x {z} ({source})",
   "{n} object": { "one": "{n} objeto", "other": "{n} objetos" },

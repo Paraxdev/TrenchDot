@@ -520,6 +520,7 @@
   "standing": "直立",
   "lying": "横置き",
   "replaces selection": "選択を置換",
+  "The box the selected shape was made from, not the shape's own": "選択した形状の作成元のボックスで、形状自体のボックスではありません",
   "Starts at {x} {y} {z} ({source})": "開始位置 {x} {y} {z} ({source})",
   "Bounds {x} x {y} x {z} ({source})": "範囲 {x} x {y} x {z} ({source})",
   "{n} object": { "other": "{n}オブジェクト" },
