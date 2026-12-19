@@ -760,6 +760,24 @@ fn a_slanted_side_resizes_in_2d_and_a_selected_face_drags_alone() {
     assert!(max[1] > 0.0 && max[1] < 64.0 && max[2] > 0.0 && max[2] < 128.0, "past the collapse the wedge keeps its last valid shape {max:?}");
 }
 
+/// A press on a selected side that moves less than egui's click distance is a click to the viewport, and a click used
+/// to pick whichever brush lay nearest under it, in 2D one behind the selection.
+#[test]
+#[ignore]
+fn a_drag_under_the_click_distance_on_a_selected_side_keeps_the_selection() {
+    let ed = Editor::launch("short_side_drag");
+    let behind = ed.box_brush([-64.0, 0.0, 32.0], [192.0, 128.0, 64.0]);
+    let railing = ed.box_brush([0.0, 16.0, -128.0], [128.0, 48.0, -64.0]);
+    ed.call("set_editor", json!({ "keymap": "hammer", "grid": 8, "snap": true }));
+    ed.call("set_camera", json!({ "view": "front", "center": [64, 48, 0], "zoom": 0.65 }));
+    for keymap in ["hammer", "trenchbroom"] {
+        ed.call("set_editor", json!({ "keymap": keymap }));
+        ed.call("select", json!({ "ids": [railing] }));
+        ed.input("front", json!([{ "type": "drag", "world": [64, 48, 0], "to_world": [64, 40, 0], "steps": 4 }]));
+        assert_eq!(ed.state()["selection"]["nodes"], json!([railing]), "{keymap}: the short drag keeps the railing selected, not {behind}");
+    }
+}
+
 /// Ctrl on a side copies the selection instead of resizing it, and so does Shift in the Hammer preset. TrenchBroom and
 /// Blender keep Shift for the resize. Both hold from just inside the side and from just past it, where the grab reaches.
 #[test]

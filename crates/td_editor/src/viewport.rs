@@ -41,6 +41,8 @@ pub struct Viewport {
     press_modifiers: egui::Modifiers,
     /// Where and when (egui time) the last plain click in a 2D view landed, a quick click at the same spot cycles.
     last_click: Option<(Pos2, f64)>,
+    /// Where the primary button last went down, still known on the frame its click is released.
+    press_at: Option<Pos2>,
     /// Whether the last click landed on the transform gizmo. A double click it starts only acts on the selection under
     /// the gizmo. The second click is not checked, since the first one may have just put the gizmo under the pointer.
     gizmo_click: bool,
@@ -75,6 +77,7 @@ impl Viewport {
             popup_open: false,
             press_modifiers: Default::default(),
             last_click: None,
+            press_at: None,
             gizmo_click: false,
             hover_edge: None,
             pixels_per_point: 1.0,
@@ -529,10 +532,21 @@ impl Viewport {
         let on_gizmo = response.interact_pointer_pos().is_some_and(|pos| crate::transform_gizmo::hit(cx.state, &self.camera, rect, pos).is_some());
         let pair_on_gizmo = response.clicked() && std::mem::replace(&mut self.gizmo_click, on_gizmo);
         let box_click = response.clicked() && self.click_on_selection_box(response, cx.state);
+        self.press_at = press_origin.or(self.press_at);
+        // A press on a side that moves less than egui's click distance never starts a drag, it arrives as a click.
+        let side_nudge = response.clicked()
+            && self.camera.kind.is_2d()
+            && side_drag_resizes(&cx.state.prefs.keymap_preset, modifiers)
+            && self.press_at.zip(response.interact_pointer_pos()).is_some_and(|(from, to)| from != to && self.edge_under_cursor(from, cx.state).is_some());
+        // Kept only until the press it belongs to is released, or a later click would read an old drag's start.
+        if press_origin.is_none() {
+            self.press_at = None;
+        }
 
         if response.clicked()
             && !on_gizmo
             && !box_click
+            && !side_nudge
             && let Some(pos) = response.interact_pointer_pos()
         {
             let mut hit = self.pick(cx, pos);
