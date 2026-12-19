@@ -1,0 +1,4 @@
+query-filters:
+  # Flags content hashes in tests and egui id_salt strings, the editor does no cryptography.
+  - exclude:
+      id: rust/hard-coded-cryptographic-value
