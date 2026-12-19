@@ -1044,7 +1044,7 @@ exit 3
 
         let mut outcomes = 0;
         while let Some(out) = wait(&mut bridge, Duration::from_secs(5)) {
-            assert_eq!(out.accepted, vec![[1, 1]]);
+            assert_eq!(out.accepted, vec![[1, 1]], "{out:?}");
             outcomes += 1;
         }
 
