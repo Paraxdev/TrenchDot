@@ -62,6 +62,8 @@ pub enum Action {
     UnlockAll,
     GridDown,
     GridUp,
+    /// TrenchBroom's number keys, 1 to 9 for a grid of 1 to 256 units.
+    SetGrid(u8),
     ToggleSnap,
     ToggleUvLock,
     ToggleTransformGizmo,
@@ -348,6 +350,7 @@ impl Action {
             Action::UnlockAll => en!("Unlock All"),
             Action::GridDown => en!("Smaller Grid"),
             Action::GridUp => en!("Larger Grid"),
+            Action::SetGrid(n) => return trf!("Grid {grid}", grid = grid_step(*n)),
             Action::ToggleSnap => en!("Toggle Snap to Grid"),
             Action::ToggleUvLock => en!("Toggle UV Lock"),
             Action::ToggleTransformGizmo => en!("Toggle Transform Gizmo"),
@@ -603,6 +606,10 @@ impl Action {
     }
 }
 
+fn grid_step(n: u8) -> f64 {
+    f64::from(1u32 << n.clamp(1, 9).saturating_sub(1))
+}
+
 pub fn axis_name(axis: usize) -> &'static str {
     ["X", "Y", "Z"][axis.min(2)]
 }
@@ -768,7 +775,10 @@ pub fn preset_bindings(preset: &str) -> Vec<(KeyboardShortcut, Action)> {
             (sc(NONE, Key::U), Action::ToggleUvLock),
             (sc(ALT, Key::Num0), Action::ToggleSnap),
             (sc(CTRL, Key::Space), Action::ToggleMaximizeView),
-        ],
+        ]
+        .into_iter()
+        .chain(DIGITS.iter().enumerate().map(|(i, key)| (sc(NONE, *key), Action::SetGrid(i as u8 + 1))))
+        .collect(),
         "hammer" => vec![
             (sc(CTRL_SHIFT, Key::A), Action::SelectBrushFaces),
             (sc(SHIFT, Key::S), Action::SetTool(ToolKind::Select)),
@@ -1660,6 +1670,10 @@ fn run(state: &mut EditorState, action: Action, ctx: &egui::Context) {
         }
         Action::GridUp => {
             state.grid = (state.grid * 2.0).min(1024.0);
+            state.set_status(msg!("Grid {grid}", grid = state.grid));
+        }
+        Action::SetGrid(n) => {
+            state.grid = grid_step(n);
             state.set_status(msg!("Grid {grid}", grid = state.grid));
         }
         Action::ToggleSnap => state.snap = !state.snap,
@@ -3843,8 +3857,13 @@ mod tests {
             assert_eq!(has(Action::SelectAllInMode, sc(NONE, Key::A)), blender, "{preset}");
             assert_eq!(has(Action::SelectNone, sc(ALT, Key::A)), blender, "{preset}");
             assert_eq!(has(Action::ExtrudeFaces, sc(NONE, Key::E)), blender, "{preset}");
-            for key in [Key::A, Key::Num1, Key::Num3, Key::E] {
+            for key in [Key::A, Key::E] {
                 assert_eq!(bindings.iter().filter(|(b, _)| *b == sc(NONE, key)).count(), usize::from(blender), "{preset} {key:?}");
+            }
+
+            for key in [Key::Num1, Key::Num3] {
+                let bound = bindings.iter().filter(|(b, _)| *b == sc(NONE, key)).count();
+                assert_eq!(bound, usize::from(blender || preset == "trenchbroom"), "{preset} {key:?}");
             }
 
             for action in [Action::CloseTab, Action::CsgMerge, Action::CsgIntersect, Action::ShowShapeDialog, Action::ShowCommandPalette] {
@@ -6300,5 +6319,23 @@ mod tests {
                 "{preset} menus keep showing Ctrl+="
             );
         }
+    }
+
+    #[test]
+    fn number_keys_set_the_grid_in_the_trenchbroom_preset() {
+        let tb = preset_bindings("trenchbroom");
+        for (i, key) in DIGITS.iter().enumerate() {
+            assert!(tb.contains(&(sc(NONE, *key), Action::SetGrid(i as u8 + 1))), "{key:?}");
+        }
+
+        assert!(!preset_bindings("hammer").iter().any(|(_, a)| matches!(a, Action::SetGrid(_))));
+        let ctx = egui::Context::default();
+        let mut state = EditorState::new(Default::default());
+        for (n, grid) in [(1, 1.0), (4, 8.0), (9, 256.0)] {
+            execute(&mut state, Action::SetGrid(n), &ctx);
+            assert_eq!(state.grid, grid);
+        }
+
+        assert_eq!(Action::SetGrid(5).label(), "Grid 16");
     }
 }

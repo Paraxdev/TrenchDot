@@ -150,6 +150,7 @@ right-click menu of the view, or bind a key to either one on the **Keys** tab.
 | `[` and `]`, or `-` and `=` or Plus | Halve or double the grid. Plus is the + key on keyboards where it has its own key, and on the number pad |
 | F4, F3 | Cycle shading (textured, flat, lit, wireframe), toggle Lit Preview |
 | Ctrl+Space or Shift+Space | Maximize the view under the pointer |
+| 1 to 9 | Set the grid to 1, 2, 4 and so on up to 256 units |
 | Alt+0 | Turn snapping to the grid on or off |
 | Ctrl+Shift+1 to 9, Ctrl+1 to 9 | Store, recall camera bookmarks |
 | Ctrl+= or Ctrl+Plus, Ctrl+-, Ctrl+0 | Interface scale up, down, reset |
@@ -172,8 +173,8 @@ right-click menu of the view, or bind a key to either one on the **Keys** tab.
 A preset only changes the keys and mouse gestures below, everything else stays as above. Your own bindings sit on top of any preset,
 **Reset overrides** in the shortcuts window clears them.
 
-The Hammer and Blender presets start from TrenchDot's own keys rather than TrenchBroom's, so U, Ctrl+Space, Alt+0 and
-the Ctrl+Alt keys do nothing there unless their table gives them a job.
+The Hammer and Blender presets start from TrenchDot's own keys rather than TrenchBroom's, so U, Ctrl+Space, Alt+0, the
+number keys and the Ctrl+Alt keys do nothing there unless their table gives them a job.
 
 | Key | Hammer preset |
 | --- | --- |
