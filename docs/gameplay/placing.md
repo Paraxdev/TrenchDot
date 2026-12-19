@@ -11,6 +11,7 @@ there, grouped by category. Hover a card to see what it does.
 | --- | --- |
 | Place one | Drag its card into any view, or double click the card to drop it at the 3D cursor |
 | Place several | Ctrl or Shift click the cards, then drag them in together, they land in a row |
+| Place many of one class | Pick the **Entity** tool in the toolbar, next to the Volume tool (Shift+E in the Hammer preset). Choose the class in **Class** in the tool options bar, then click in a view for each one |
 | Wrap brushes | A brush entity card comes with a box. With brushes selected, double click the card to wrap those brushes in the entity instead |
 
 The entity lands on the first solid surface under the pointer. Trigger volumes, brushes made only of tool textures and

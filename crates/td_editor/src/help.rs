@@ -47,6 +47,7 @@ pub const PAGES: &[(Topic<'static>, &str, &str)] = &[
     (Tool(ToolKind::Sculpt), "editor/terrain", "sculpting"),
     (Tool(ToolKind::Blend), "editor/terrain-painting", "the-blend-tool"),
     (Tool(ToolKind::Scatter), "editor/scatter", "painting"),
+    (Tool(ToolKind::Entity), "gameplay/placing", ""),
     (Tool(ToolKind::Volume), "gameplay/entities/triggers", ""),
     (Tool(ToolKind::Path), "gameplay/entities/actors", "path_corner"),
     (Tool(ToolKind::Measure), "editor/brushes", "rotate-scale-and-measure"),
@@ -335,7 +336,8 @@ mod tests {
             assert!(url(Tool(tool)).is_some(), "{tool:?}");
         }
 
-        let with_options = [ToolKind::Mesh, ToolKind::Texture, ToolKind::Paint, ToolKind::Sculpt, ToolKind::Blend, ToolKind::Scatter, ToolKind::Volume];
+        let with_options =
+            [ToolKind::Mesh, ToolKind::Texture, ToolKind::Paint, ToolKind::Sculpt, ToolKind::Blend, ToolKind::Scatter, ToolKind::Entity, ToolKind::Volume];
         for tool in ToolKind::all().into_iter().filter(|t| !with_options.contains(t)) {
             for preset in ["trenchbroom", "hammer"] {
                 assert!(!tool_line(tool, preset).is_empty(), "{tool:?} shows a line where other tools show options");

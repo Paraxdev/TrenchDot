@@ -742,6 +742,7 @@
   "Drag to paint blends on terrain layers, displacements and faces with a blend material.": "拖动可在地形图层、置换和带混合材质的面上绘制混合。",
   "Drag over brush faces to paint vertex colors.": "在笔刷面上拖动以绘制顶点色。",
   "Drag to paint the models of the active scatter set.": "拖动以绘制当前散布集的模型。",
+  "Click in a view to place the chosen point entity on the surface or grid.": "在视图中单击，将所选点实体放到表面或网格上。",
   "Drag out a trigger, spawn, hurt, teleport or push volume.": "拖出触发、出生、伤害、传送或推动体积。",
   "Click to chain path_corner entities, Enter finishes.": "点击串联 path_corner 实体，Enter 完成。",
   "Drag or click two points.": "拖动或点击两个点。",

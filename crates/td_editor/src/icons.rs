@@ -132,6 +132,7 @@ pub fn tool(tool: ToolKind) -> Icon {
         ToolKind::Blend => BLEND,
         ToolKind::Paint => PAINT,
         ToolKind::Scatter => SCATTER,
+        ToolKind::Entity => ENTITY,
         ToolKind::Volume => VOLUME,
         ToolKind::Path => PATH,
         ToolKind::Measure => MEASURE,

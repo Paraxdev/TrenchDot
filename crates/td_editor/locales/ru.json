@@ -742,6 +742,7 @@
   "Drag to paint blends on terrain layers, displacements and faces with a blend material.": "Тяните, чтобы рисовать смешивание на слоях ландшафта, дисплейсментах и гранях с материалом смешивания.",
   "Drag over brush faces to paint vertex colors.": "Тяните по граням браша, чтобы красить цвета вершин.",
   "Drag to paint the models of the active scatter set.": "Тяните, чтобы рисовать модели активного набора разброса.",
+  "Click in a view to place the chosen point entity on the surface or grid.": "Щелчок в виде ставит выбранную точечную сущность на поверхность или сетку.",
   "Drag out a trigger, spawn, hurt, teleport or push volume.": "Растяните объём триггера, спавна, урона, телепорта или толчка.",
   "Click to chain path_corner entities, Enter finishes.": "Кликами соединяйте сущности path_corner в цепь, Enter завершает.",
   "Drag or click two points.": "Тяните или кликните две точки.",

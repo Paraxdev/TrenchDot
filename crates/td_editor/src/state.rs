@@ -413,6 +413,8 @@ pub struct Prefs {
     pub favorite_materials: Vec<String>,
     /// Most recently applied materials, newest first.
     pub recent_materials: Vec<String>,
+    /// Point entity class the Entity tool places.
+    pub entity_class: String,
     /// Brush entity class the volume tool creates.
     pub volume_class: String,
     /// Height of volumes drawn in the 3D view.
@@ -560,6 +562,7 @@ impl Default for Prefs {
             texture_filter: TextureFilter::Auto,
             favorite_materials: Vec::new(),
             recent_materials: Vec::new(),
+            entity_class: "info_player_start".into(),
             volume_class: "trigger_once".into(),
             volume_height: 128.0,
             blend_uv_scale: 1.0,

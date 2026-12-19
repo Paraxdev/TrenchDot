@@ -179,6 +179,7 @@ the Ctrl+Alt keys do nothing there unless their table gives them a job.
 | --- | --- |
 | Ctrl+Shift+A | Select Brush Faces, swap the selected brushes and meshes for all their faces. Select None has no key here, Esc clears in two presses at most |
 | Shift+S, Shift+B, Shift+X, Shift+V, Shift+A | Select, block, clip, vertex, texture tool |
+| Shift+E | Entity tool, a click in a view places the class picked in the tool options bar, see [Placing entities](../gameplay/placing.md#placing-entities). The Volume tool has no key here, pick it in the toolbar or the Tools popup (Shift+Q) |
 | H, Ctrl+H, U | Hide, isolate, show all |
 | Ctrl+J | Isolate too, where the TrenchBroom preset merges |
 | Ctrl+E, Ctrl+U | Frame the selection, ungroup |

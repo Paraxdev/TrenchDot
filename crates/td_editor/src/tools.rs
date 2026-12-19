@@ -26,6 +26,8 @@ pub enum ToolKind {
     Mesh,
     /// Radial painting and erasing of trees, rocks and foliage into scatter layers.
     Scatter,
+    /// Places the chosen point entity class where a view is clicked, the Hammer Entity tool.
+    Entity,
     /// Draws gameplay volumes: triggers, spawn areas, hurt and teleport zones.
     Volume,
     /// Places chains of path_corner entities.
@@ -52,6 +54,7 @@ impl ToolKind {
             ToolKind::Paint => en!("Paint"),
             ToolKind::Mesh => en!("Mesh"),
             ToolKind::Scatter => en!("Scatter"),
+            ToolKind::Entity => en!("Entity"),
             ToolKind::Volume => en!("Volume"),
             ToolKind::Path => en!("Path"),
             ToolKind::Measure => en!("Measure"),
@@ -59,7 +62,7 @@ impl ToolKind {
         }
     }
 
-    pub fn all() -> [ToolKind; 17] {
+    pub fn all() -> [ToolKind; 18] {
         [
             ToolKind::Select,
             ToolKind::Block,
@@ -74,6 +77,7 @@ impl ToolKind {
             ToolKind::Blend,
             ToolKind::Paint,
             ToolKind::Scatter,
+            ToolKind::Entity,
             ToolKind::Volume,
             ToolKind::Path,
             ToolKind::Measure,
@@ -117,7 +121,7 @@ pub const BRUSH_TOOLS: &[&[ToolKind]] = &[
     &[ToolKind::Select, ToolKind::Block, ToolKind::Polygon, ToolKind::Clip, ToolKind::Vertex, ToolKind::Rotate, ToolKind::Scale, ToolKind::Shear],
     &[ToolKind::Texture],
     &[ToolKind::Mesh],
-    &[ToolKind::Volume, ToolKind::Path, ToolKind::Measure],
+    &[ToolKind::Entity, ToolKind::Volume, ToolKind::Path, ToolKind::Measure],
 ];
 
 pub const TERRAIN_TOOLS: &[&[ToolKind]] = &[&[ToolKind::Sculpt, ToolKind::Blend, ToolKind::Paint, ToolKind::Scatter]];

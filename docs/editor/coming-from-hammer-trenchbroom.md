@@ -32,7 +32,7 @@ and U toggles UV lock, while a TrenchDot key nothing took keeps working, like Ct
 | Tie to Entity | *Create Brush Entity* in the right click menu | Select the brushes and pick *Brush > Tie to Entity*, Ctrl+T in the Hammer preset, see [below](#where-trenchdot-differs). Right click and *Create Brush Entity*, or double clicking a brush entity card in the **Entities** panel, work too, see [Brush entities](../gameplay/placing.md#brush-entities) |
 | Move to World | *Move brushes to Entity* in the right click menu | Ctrl+Shift+W, or Ctrl+W in the Hammer preset |
 | Transform (Ctrl+M) | The Rotate and Scale tools | *Brush > Transform > Transform Selection…*, Ctrl+M in the Hammer preset, see [below](#where-trenchdot-differs) |
-| Entity tool | Drag from the entity browser | Drag a card from the **Entities** panel into a view, see [Placing entities](../gameplay/placing.md#placing-entities) |
+| Entity tool | Drag from the entity browser | The **Entity** tool (Shift+E in the Hammer preset) places the class picked in the tool options bar where you click. Dragging a card from the **Entities** panel into a view works too, see [Placing entities](../gameplay/placing.md#placing-entities) |
 | VisGroups | Layers | [Layers](organizing.md#layers) in the **Outliner**, the eye hides one and the lock stops edits, there are no automatic VisGroups |
 | Groups | Groups | [Groups](organizing.md#groups), Ctrl+G |
 | Carve | CSG subtract | *Brush > CSG > Subtract*, Ctrl+K, see [CSG](brushes.md#csg) |
@@ -61,6 +61,7 @@ TrenchBroom keys are the defaults of TrenchBroom 2026.2. An empty cell means tha
 | Clip tool | C | C | Shift+X |
 | Vertex tool | V | V | Shift+V |
 | Texture tool | | Shift+T | Shift+A |
+| Entity tool | | | Shift+E |
 | Rotate tool | R | R | R |
 | Scale tool | T | T | T |
 | Shear tool | G | Shift+R | Shift+R |

@@ -150,6 +150,14 @@ impl Viewport {
             cx.tools.extrude.input(ui, &response, &self.camera, rect, cx.state);
         } else if !passive && (draws_like_select(cx.state.tool) || self.is_camera_drag()) {
             self.handle_select_tool(ui, &response, cx);
+        } else if !passive && cx.state.tool == ToolKind::Entity {
+            if response.clicked_by(PointerButton::Primary)
+                && let Some(pos) = response.interact_pointer_pos()
+            {
+                let through = ui.input(|i| i.modifiers.alt);
+                let class = cx.state.prefs.entity_class.clone();
+                cx.actions.push(self.place_entities_at(cx.state, &self.camera.ray(rect, pos), pos, through, vec![class]));
+            }
         } else if !passive {
             let hover = response.hover_pos();
             cx.tools.viewport_input(ui, &response, &self.camera, rect, hover, cx.state);
@@ -1375,15 +1383,7 @@ impl Viewport {
             }
             DndPayload::Entities(classnames) => {
                 let through = ui.input(|i| i.modifiers.alt);
-                let (at, normal) = match (self.camera.kind, crate::commands::drop_target(cx.state, &ray, self.camera.kind, through)) {
-                    (_, Some(target)) => target,
-                    (ViewKind::Perspective, None) => (cx.state.cursor_world.unwrap_or(ray.at(256.0)), None),
-                    (_, None) => (self.camera.screen_to_plane(self.rect, pos), None),
-                };
-                let right = self.camera.right();
-                let axis = right.abs().max_position();
-                let row = DVec3::AXES[axis] * right[axis].signum();
-                cx.actions.push(Action::PlaceEntities { classnames: classnames.clone(), at: Some(at), normal, row });
+                cx.actions.push(self.place_entities_at(cx.state, &ray, pos, through, classnames.clone()));
             }
             DndPayload::Model(path) => {
                 let through = ui.input(|i| i.modifiers.alt);
@@ -1395,6 +1395,19 @@ impl Viewport {
                 cx.actions.push(Action::PlaceModel { path: path.clone(), at: cx.state.snap(at) });
             }
         }
+    }
+
+    /// Places entities where a drop or an Entity tool click at `pos` lands, in a row along the view's right.
+    fn place_entities_at(&self, state: &EditorState, ray: &Ray, pos: Pos2, through: bool, classnames: Vec<String>) -> Action {
+        let (at, normal) = match (self.camera.kind, crate::commands::drop_target(state, ray, self.camera.kind, through)) {
+            (_, Some(target)) => target,
+            (ViewKind::Perspective, None) => (state.cursor_world.unwrap_or(ray.at(256.0)), None),
+            (_, None) => (self.camera.screen_to_plane(self.rect, pos), None),
+        };
+        let right = self.camera.right();
+        let axis = right.abs().max_position();
+        let row = DVec3::AXES[axis] * right[axis].signum();
+        Action::PlaceEntities { classnames, at: Some(at), normal, row }
     }
 
     /// Renders this view's camera into a throwaway target of `size` pixels, for screenshots larger than the docked view.

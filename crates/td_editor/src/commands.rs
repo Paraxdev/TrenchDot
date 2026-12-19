@@ -775,6 +775,7 @@ pub fn preset_bindings(preset: &str) -> Vec<(KeyboardShortcut, Action)> {
             (sc(SHIFT, Key::B), Action::SetTool(ToolKind::Block)),
             (sc(SHIFT, Key::X), Action::SetTool(ToolKind::Clip)),
             (sc(SHIFT, Key::V), Action::SetTool(ToolKind::Vertex)),
+            (sc(SHIFT, Key::E), Action::SetTool(ToolKind::Entity)),
             (sc(CTRL, Key::W), Action::MoveToWorld),
             (sc(CTRL, Key::T), Action::TieToEntity),
             (sc(CTRL_SHIFT, Key::T), Action::SelectTouching),
@@ -3783,9 +3784,10 @@ mod tests {
         for preset in PRESETS {
             let bindings = preset_bindings(preset);
             for (_, action) in base_bindings() {
-                // Hammer gives Ctrl+Shift+A to Brush Faces and Ctrl+E to centering the views, and has no key for Select
-                // None or Select Inside. Its selection box does what Select Inside does.
-                if preset == "hammer" && matches!(action, Action::SelectNone | Action::SelectInside) {
+                // Hammer gives Ctrl+Shift+A to Brush Faces, Ctrl+E to centering the views and Shift+E to its Entity tool,
+                // and has no key for Select None, Select Inside or the Volume tool, which the Tools popup still lists. Its
+                // selection box does what Select Inside does.
+                if preset == "hammer" && matches!(action, Action::SelectNone | Action::SelectInside | Action::SetTool(ToolKind::Volume)) {
                     continue;
                 }
 

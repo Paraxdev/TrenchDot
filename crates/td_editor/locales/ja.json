@@ -742,6 +742,7 @@
   "Drag to paint blends on terrain layers, displacements and faces with a blend material.": "ドラッグで地形レイヤー、ディスプレイスメント、ブレンド面にブレンドを描画。",
   "Drag over brush faces to paint vertex colors.": "ブラシの面上をドラッグして頂点カラーを描画。",
   "Drag to paint the models of the active scatter set.": "ドラッグで有効な散布セットのモデルを描画。",
+  "Click in a view to place the chosen point entity on the surface or grid.": "ビューをクリックすると、選んだポイントエンティティを面かグリッドに配置します。",
   "Drag out a trigger, spawn, hurt, teleport or push volume.": "トリガー、スポーン、ダメージ、テレポート、プッシュのボリュームをドラッグで作成。",
   "Click to chain path_corner entities, Enter finishes.": "クリックでpath_cornerを連結、Enterで完了。",
   "Drag or click two points.": "ドラッグか2点をクリック。",

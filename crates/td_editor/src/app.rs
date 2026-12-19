@@ -2824,6 +2824,17 @@ impl App {
                         }
                     }
                 }
+                ToolKind::Entity => {
+                    let p = &mut self.state.prefs;
+                    ui.label(tr("Class"));
+                    egui::ComboBox::from_id_salt("entity_class").selected_text(p.entity_class.clone()).width(180.0).height(320.0).show_ui(ui, |ui| {
+                        let mut classes: Vec<&str> = self.state.game.point_entities().map(|d| d.classname.as_str()).collect();
+                        classes.sort_unstable();
+                        for class in classes {
+                            ui.selectable_value(&mut p.entity_class, class.to_string(), class);
+                        }
+                    });
+                }
                 ToolKind::Volume => {
                     let p = &mut self.state.prefs;
                     ui.label(tr("Class"));

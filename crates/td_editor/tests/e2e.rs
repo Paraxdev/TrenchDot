@@ -8622,12 +8622,12 @@ fn the_tool_row_puts_brush_tools_before_terrain_and_paint_tools() {
             )
         })
         .collect();
-    assert_eq!(buttons.len(), 17, "{buttons:?}");
+    assert_eq!(buttons.len(), 18, "{buttons:?}");
 
     let terrain: Vec<&str> = buttons.iter().filter(|b| b.1 == "terrain").map(|b| b.0.as_str()).collect();
     assert_eq!(terrain, ["Sculpt", "Blend", "Paint", "Scatter"]);
     assert!(buttons.iter().filter(|b| b.1 == "brush").all(|b| !terrain.contains(&b.0.as_str())));
-    assert_eq!(buttons.iter().filter(|b| b.1 == "brush").count(), 13);
+    assert_eq!(buttons.iter().filter(|b| b.1 == "brush").count(), 14);
     assert!(buttons.iter().all(|b| b.1 == "brush" || b.1 == "terrain"), "{buttons:?}");
 
     let last_brush = buttons.iter().filter(|b| b.1 == "brush").map(|b| b.2[2]).fold(f64::MIN, f64::max);
@@ -10819,4 +10819,38 @@ fn a_native_terrain_beside_terrain3d_regions_draws_both() {
     assert!(native.len() > 2000 && world.len() > 2000, "hiding the native terrain changes {} pixels, the Terrain3D node {}", native.len(), world.len());
     let mean_x = |p: &[(u32, u32)]| p.iter().map(|(x, _)| f64::from(*x)).sum::<f64>() / p.len() as f64;
     assert!(mean_x(&native) < mean_x(&world), "the native terrain lies west of the regions");
+}
+
+#[test]
+#[ignore]
+fn hammer_shift_e_picks_the_entity_tool_and_a_click_places_one() {
+    let ed = Editor::launch("hammer_entity_tool");
+    let floor = ed.box_brush([128.0, 0.0, 128.0], [256.0, 32.0, 256.0]);
+    let press = |key: &str, mods: &[&str]| ed.input("top", json!([{ "type": "move" }, { "type": "key", "key": key, "modifiers": mods }]));
+    let entities = || ed.call("list_nodes", json!({ "type": "entity" }))["nodes"].as_array().unwrap().clone();
+
+    press("E", &["shift"]);
+    assert_eq!(ed.state()["editor"]["tool"], "Volume", "Shift+E stays the Volume tool outside the Hammer preset");
+
+    ed.call("set_editor", json!({ "keymap": "hammer", "grid": 16, "snap": true }));
+    press("E", &["shift"]);
+    assert_eq!(ed.state()["editor"]["tool"], "Entity");
+
+    ed.input("top", json!([{ "type": "click", "world": [-64, 0, 96] }]));
+    let placed = entities();
+    assert_eq!(placed.len(), 1, "{placed:?}");
+    assert_eq!(placed[0]["classname"], "info_player_start");
+    let id = placed[0]["id"].as_u64().unwrap();
+    let origin = ed.call("get_node", json!({ "id": id }))["origin"].clone();
+    assert_eq!((origin[0].as_f64(), origin[2].as_f64()), (Some(-64.0), Some(96.0)), "{origin}");
+    assert_eq!(selected(&ed), vec![id], "the new entity is selected");
+
+    ed.input("top", json!([{ "type": "click", "world": [192, 0, 192] }]));
+    let on_floor = entities().iter().map(|n| n["id"].as_u64().unwrap()).find(|n| *n != id && *n != floor).unwrap();
+    let origin = ed.call("get_node", json!({ "id": on_floor }))["origin"].clone();
+    assert!(origin[1].as_f64().unwrap() >= 32.0, "a click on a brush rests the entity on its top: {origin}");
+    assert_eq!(ed.state()["editor"]["tool"], "Entity", "the tool stays for the next entity");
+
+    ed.call("run_action", json!({ "action": "undo" }));
+    assert_eq!(entities().len(), 1, "each placement is one undo step");
 }

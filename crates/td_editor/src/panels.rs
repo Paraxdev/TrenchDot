@@ -3163,7 +3163,7 @@ pub fn issues(ui: &mut Ui, state: &mut EditorState, ps: &mut PanelState, actions
 
 /// One short line per tool, shown in the toolbar tooltip, the Tools menu, the tool options and the reference panel.
 /// Modifiers and the rest live in the manual.
-pub const TOOL_HELP: [(&str, &str); 17] = [
+pub const TOOL_HELP: [(&str, &str); 18] = [
     ("Select", en!("Click to select, double click to open a group. Drag empty space to draw a brush, drag the selection to move it.")),
     ("Block", en!("Drag in any view to draw a box brush, also over the selection.")),
     ("Clip", en!("Click two or three points, Tab picks the side to keep, Enter clips.")),
@@ -3177,6 +3177,7 @@ pub const TOOL_HELP: [(&str, &str); 17] = [
     ("Blend", en!("Drag to paint blends on terrain layers, displacements and faces with a blend material.")),
     ("Paint", en!("Drag over brush faces to paint vertex colors.")),
     ("Scatter", en!("Drag to paint the models of the active scatter set.")),
+    ("Entity", en!("Click in a view to place the chosen point entity on the surface or grid.")),
     ("Volume", en!("Drag out a trigger, spawn, hurt, teleport or push volume.")),
     ("Path", en!("Click to chain path_corner entities, Enter finishes.")),
     ("Measure", en!("Drag or click two points.")),

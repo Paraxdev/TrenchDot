@@ -742,6 +742,7 @@
   "Drag to paint blends on terrain layers, displacements and faces with a blend material.": "Arrastre para pintar mezclas en capas de terreno, displacements y caras con material de mezcla.",
   "Drag over brush faces to paint vertex colors.": "Arrastre sobre caras de brush para pintar colores de vértice.",
   "Drag to paint the models of the active scatter set.": "Arrastre para pintar los modelos del conjunto de scatter activo.",
+  "Click in a view to place the chosen point entity on the surface or grid.": "Haz clic en una vista para colocar la entidad de punto elegida sobre la superficie o la rejilla.",
   "Drag out a trigger, spawn, hurt, teleport or push volume.": "Trace un volumen de disparador, aparición, daño, teletransporte o empuje.",
   "Click to chain path_corner entities, Enter finishes.": "Clic para encadenar entidades path_corner, Enter termina.",
   "Drag or click two points.": "Arrastre o haga clic en dos puntos.",
