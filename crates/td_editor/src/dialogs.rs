@@ -1100,20 +1100,21 @@ impl ShapeDialog {
         ui.checkbox(&mut self.tunnel.walkway, tr("Walkway"))
             .on_hover_text(tr("Raised walkways along both walls with a sunken channel between them, for sewers and culverts"));
         if self.tunnel.walkway {
-            // An infinite want makes `fitted` hand back the most the box allows.
+            // The fields show the fitted value but store what is typed, so a profile with more room gets it back.
             let params = self.tunnel_params(bounds);
-            let width_max = shapes::Tunnel { walkway_width: f64::INFINITY, ..params }.fitted(bounds).walkway_width;
-            let height_max = shapes::Tunnel { walkway_height: f64::INFINITY, ..params }.fitted(bounds).walkway_height;
+            let most = bounds.size().max_element().max(1.0);
             let fitted = params.fitted(bounds);
             let (mut width, mut height) = (fitted.walkway_width, fitted.walkway_height);
+            // The field fires once more with the shown, rounded text after a typed value is accepted, which would store the cap over it.
+            let moved = |new: f64, shown: f64| (new - shown).abs() > 0.01;
             ui.horizontal(|ui| {
-                let field = egui::DragValue::new(&mut width).range(1.0_f64.min(width_max)..=width_max);
-                if ui.add(field.prefix(format!("{} ", tr(en!("width")))).suffix(" u")).changed() {
+                let field = egui::DragValue::new(&mut width).range(1.0..=most);
+                if ui.add(field.prefix(format!("{} ", tr(en!("width")))).suffix(" u")).changed() && moved(width, fitted.walkway_width) {
                     self.tunnel.walkway_width = width;
                 }
 
-                let field = egui::DragValue::new(&mut height).range(1.0_f64.min(height_max)..=height_max);
-                if ui.add(field.prefix(format!("{} ", tr(en!("height")))).suffix(" u")).changed() {
+                let field = egui::DragValue::new(&mut height).range(1.0..=most);
+                if ui.add(field.prefix(format!("{} ", tr(en!("height")))).suffix(" u")).changed() && moved(height, fitted.walkway_height) {
                     self.tunnel.walkway_height = height;
                 }
             });
@@ -3511,7 +3512,7 @@ mod tests {
     }
 
     #[test]
-    fn the_tunnel_walkway_fields_show_only_when_ticked_and_stop_at_the_cap() {
+    fn the_tunnel_walkway_fields_show_only_when_ticked_and_stop_at_the_box_size() {
         use egui::accesskit::Role::SpinButton;
         use egui_kittest::kittest::Queryable;
         let bounds = box_of([0.0, 0.0, 0.0], [128.0, 96.0, 32.0]);
@@ -3532,20 +3533,9 @@ mod tests {
             }
 
             let (d, fitted) = (harness.state(), harness.state().tunnel_params(&bounds).fitted(&bounds));
-            assert_eq!(
-                (d.tunnel.walkway_width, d.tunnel.walkway_height),
-                (fitted.walkway_width, fitted.walkway_height),
-                "{profile:?} the fields stop at the cap"
-            );
             assert!(fitted.walkway_width > 1.0 && fitted.walkway_height > 1.0);
-            if profile == shapes::TunnelProfile::Square {
-                assert!(
-                    (d.tunnel.walkway_width - 38.4).abs() < 1e-9 && d.tunnel.walkway_height == 40.0,
-                    "{} by {}",
-                    d.tunnel.walkway_width,
-                    d.tunnel.walkway_height
-                );
-            }
+            assert_eq!((d.tunnel.walkway_width, d.tunnel.walkway_height), (128.0, 128.0), "{profile:?} the fields stop at the box size");
+            assert!(fitted.walkway_width < 128.0 && fitted.walkway_height < 128.0, "{profile:?} the build is capped to fit");
 
             type_into_field(&mut harness, 0, "0");
             assert_eq!(harness.state().tunnel.walkway_width, 1.0, "{profile:?} the width stops at 1");
@@ -3553,6 +3543,25 @@ mod tests {
             harness.run();
             assert_eq!(harness.query_all_by_role(SpinButton).count(), 0, "{profile:?} unticked again");
         }
+    }
+
+    #[test]
+    fn a_typed_walkway_width_survives_a_profile_that_caps_it() {
+        let bounds = box_of([0.0, 0.0, 0.0], [128.0, 128.0, 256.0]);
+        let tunnel = shapes::Tunnel { profile: shapes::TunnelProfile::Round, walkway: true, ..Default::default() };
+        let dialog = ShapeDialog { kind: ShapeKind::Tunnel, tunnel, ..Default::default() };
+        let mut harness = egui_kittest::Harness::builder()
+            .with_size(egui::vec2(480.0, 160.0))
+            .build_ui_state(move |ui, d: &mut ShapeDialog| d.tunnel_fields(ui, &bounds), dialog);
+        harness.run();
+        type_into_field(&mut harness, 0, "32");
+        let round = harness.state().tunnel_params(&bounds).fitted(&bounds);
+        assert!(round.walkway_width < 32.0, "a round tunnel caps the width, got {}", round.walkway_width);
+        assert_eq!(harness.state().tunnel.walkway_width, 32.0, "the typed width is kept");
+
+        harness.state_mut().tunnel.profile = shapes::TunnelProfile::Square;
+        harness.run();
+        assert_eq!(harness.state().tunnel_params(&bounds).fitted(&bounds).walkway_width, 32.0);
     }
 
     fn path_harness(dialog: ShapeDialog, bounds: Aabb) -> egui_kittest::Harness<'static, ShapeDialog> {
