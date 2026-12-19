@@ -1808,7 +1808,7 @@ fn run(state: &mut EditorState, action: Action, ctx: &egui::Context) {
                 return;
             }
 
-            let center = ops::selection_center(&state.doc.map, &state.doc.selection, opts.grid);
+            let center = ops::rotate_center(&state.doc.map, &state.doc.selection, axis, opts.grid);
             let mut dir = DVec3::ZERO;
             dir[axis] = 1.0;
             let m = ops::rotation_about(center, dir, degrees);
@@ -5162,6 +5162,43 @@ mod tests {
         state.doc.selection.select_node(railing);
         execute(&mut state, Action::Flip { axis: 1 }, &ctx);
         assert_eq!((span(&state, platform), span(&state, railing)), ((112.0, 128.0), (80.0, 112.0)), "mirrored about 104, half a grid cell");
+    }
+
+    #[test]
+    fn four_quarter_turns_return_a_selection_whose_center_is_off_the_grid() {
+        let ctx = egui::Context::default();
+        let boxes: [&[[f64; 4]]; 3] = [&[[0.0, 48.0, 0.0, 48.0], [64.0, 80.0, 0.0, 32.0]], &[[0.0, 48.0, 0.0, 32.0]], &[[-48.0, -16.0, 16.0, 80.0]]];
+        for (case, spans) in boxes.into_iter().enumerate() {
+            for degrees in [90.0, -90.0] {
+                let mut state = EditorState::new(Default::default());
+                state.grid = 16.0;
+                assert!(state.snap);
+                let parent = state.insert_parent();
+                let ids: Vec<NodeId> = spans
+                    .iter()
+                    .map(|[x0, x1, z0, z1]| {
+                        let brush = td_geom::Brush::from_aabb(&Aabb::new(DVec3::new(*x0, 0.0, *z0), DVec3::new(*x1, 16.0, *z1)), "dev/grey").unwrap();
+                        state.doc.edit("Create Brush", |m, _| ops::create_brush(m, parent, brush))
+                    })
+                    .collect();
+                for id in &ids {
+                    state.doc.selection.select_node(*id);
+                }
+
+                let start = state.doc.map.bounds_of(ids.iter().copied());
+                for step in 1..=4 {
+                    execute(&mut state, Action::Rotate { axis: 1, degrees }, &ctx);
+                    let now = state.doc.map.bounds_of(ids.iter().copied());
+                    for p in [now.min, now.max] {
+                        assert!(p.x % 16.0 == 0.0 && p.z % 16.0 == 0.0, "case {case} {degrees}, step {step}: {now:?} left the grid");
+                    }
+
+                    if step == 4 {
+                        assert_eq!(now, start, "case {case} {degrees}");
+                    }
+                }
+            }
+        }
     }
 
     fn sorted(points: impl IntoIterator<Item = DVec3>) -> Vec<[i64; 3]> {

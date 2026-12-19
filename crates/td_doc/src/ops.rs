@@ -240,6 +240,40 @@ pub fn flip_center(map: &Map, sel: &Selection, grid: f64) -> DVec3 {
     td_core::snap_vec_to_grid(center, grid.max(1.0) / 2.0)
 }
 
+/// Pivot for a turn about `axis`, the selection center moved onto a point that keeps on grid vertices on the grid for
+/// quarter turns and that a quarter turn about it leaves in place, so four presses end where they began. A point is
+/// such a pivot when its two coordinates across the axis are both whole or both half grid cells. A center half a cell
+/// off in one coordinate moves to the whole cell that makes the two coordinates add up to an even number of cells,
+/// which the turned bounds then pick again. Any other center snaps to the grid, except one with a coordinate on a half
+/// cell and the other off the half grid, which stays exact since snapping it would walk the bounds.
+pub fn rotate_center(map: &Map, sel: &Selection, axis: usize, grid: f64) -> DVec3 {
+    let mut center = selection_center(map, sel, 0.0);
+    if grid <= 0.0 {
+        return center;
+    }
+
+    let grid = grid.max(1.0);
+    let (a, b) = ((axis + 1) % 3, (axis + 2) % 3);
+    let halves = [a, b].map(|k| {
+        let twice = center[k] / grid * 2.0;
+        ((twice - twice.round()).abs() < 1e-6).then(|| twice.round() as i64)
+    });
+    let (ha, hb) = match halves {
+        [Some(ha), Some(hb)] => (ha, hb),
+        [Some(h), None] | [None, Some(h)] if h.rem_euclid(2) == 1 => return center,
+        _ => return selection_center(map, sel, grid),
+    };
+    if ha.rem_euclid(2) == hb.rem_euclid(2) {
+        return center;
+    }
+
+    let (half_axis, half, whole) = if ha.rem_euclid(2) == 1 { (a, ha, hb / 2) } else { (b, hb, ha / 2) };
+    let below = (half - 1).div_euclid(2);
+    let cell = if (below + whole).rem_euclid(2) == 0 { below } else { below + 1 };
+    center[half_axis] = cell as f64 * grid;
+    center
+}
+
 /// Which edge of the combined bounds [`align_selection`] lines the objects up with.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum AlignTo {

@@ -232,7 +232,7 @@ impl TransformSteps {
             }
 
             if let Some((axis, degrees, center)) = self.rotate {
-                let c = center.unwrap_or_else(|| ops::selection_center(m, s, grid));
+                let c = center.unwrap_or_else(|| ops::rotate_center(m, s, axis, grid));
                 let mut dir = DVec3::ZERO;
                 dir[axis] = 1.0;
                 ops::transform_selection(m, s, &ops::rotation_about(c, dir, degrees), opts);
