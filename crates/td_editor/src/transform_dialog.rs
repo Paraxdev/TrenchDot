@@ -1,5 +1,7 @@
 //! Transform Selection: the selection moved, turned or scaled by typed numbers, for the exact steps the gizmo cannot give.
 
+use std::cell::Cell;
+
 use egui::RichText;
 use td_core::DVec3;
 use td_doc::ops;
@@ -130,9 +132,20 @@ impl TransformDialog {
             let v = &mut values[mode.index()];
             ui.horizontal(|ui| {
                 for (axis, name) in [(0, "X "), (1, "Y "), (2, "Z ")] {
-                    let field = ui.add(egui::DragValue::new(&mut v[axis]).range(range.clone()).speed(speed).prefix(name).suffix(suffix));
+                    let shown = Cell::new(0);
+                    let field = ui.add(egui::DragValue::new(&mut v[axis]).range(range.clone()).speed(speed).prefix(name).suffix(suffix).custom_formatter(
+                        |n, decimals| {
+                            let text = egui::emath::format_with_decimals_in_range(n, decimals);
+                            shown.set(text.chars().count());
+                            text
+                        },
+                    ));
                     if axis == 0 && focus {
                         field.request_focus();
+                        // DragValue only selects its text on a click, so a field focused from code would append to it.
+                        let mut edit = egui::text_edit::TextEditState::load(ui.ctx(), field.id).unwrap_or_default();
+                        edit.cursor.set_char_range(Some(egui::text::CCursorRange::two(egui::text::CCursor::new(0), egui::text::CCursor::new(shown.get()))));
+                        edit.store(ui.ctx(), field.id);
                     }
 
                     enter |= field.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter));
@@ -437,6 +450,19 @@ mod tests {
         let harness = harness(state);
         assert!(spin(&harness, 0).accesskit_node().is_focused());
         assert!(!spin(&harness, 1).accesskit_node().is_focused());
+    }
+
+    #[test]
+    fn typing_straight_after_opening_replaces_the_x_value() {
+        let (state, [a, _]) = two_brushes();
+        let mut harness = harness(state);
+        spin(&harness, 0).type_text("64");
+        harness.run();
+        assert_eq!(spin(&harness, 0).value().as_deref(), Some("64"));
+        assert_eq!(harness.state().dialog.values[Mode::Move.index()].x, 64.0);
+        harness.get_by_label("Apply").click();
+        harness.run();
+        assert_eq!(bounds(&harness.state().state, a).min.x, A.0.x + 64.0);
     }
 
     #[test]
