@@ -1,5 +1,5 @@
 use egui::{Align2, Color32, CursorIcon, FontId, Key, PointerButton, Pos2, Rect, Response, Sense, Ui, Vec2};
-use td_core::{Aabb, DVec3, NodeId, Plane, Ray};
+use td_core::{Aabb, DVec2, DVec3, NodeId, Plane, Ray};
 use td_doc::ops;
 use td_geom::Brush;
 use td_render::{Frame, FrameParams, LineVertex, Renderer, ViewTarget};
@@ -437,6 +437,23 @@ impl Viewport {
         };
         if ui.input(|i| i.modifiers.alt && !i.modifiers.command && !i.modifiers.shift) {
             Self::rotate_keys(ui, cx, right, ahead);
+            return;
+        }
+
+        let selection = &cx.state.doc.selection;
+        if selection.nodes.is_empty() && selection.has_faces() {
+            let faces: Vec<(NodeId, usize)> = selection.faces.iter().copied().collect();
+            let modifiers = ui.input(|i| i.modifiers);
+            for key in [Key::ArrowLeft, Key::ArrowRight, Key::ArrowUp, Key::ArrowDown, Key::PageUp, Key::PageDown] {
+                if ui.input(|i| i.key_pressed(key)) {
+                    match face_texture_key(key, modifiers, grid) {
+                        Some(FaceTextureKey::Slide(texels)) => _ = crate::texture_ops::shift(cx.state, &faces, texels),
+                        Some(FaceTextureKey::Turn(degrees)) => _ = crate::texture_ops::rotate(cx.state, &faces, degrees),
+                        None => {}
+                    }
+                }
+            }
+
             return;
         }
 
@@ -2155,6 +2172,32 @@ fn drop_pos(response: &Response) -> Option<Pos2> {
     Some(response.ctx.layer_transform_from_global(response.layer_id).map_or(pos, |t| t * pos))
 }
 
+#[derive(Debug, PartialEq)]
+enum FaceTextureKey {
+    Slide(DVec2),
+    Turn(f64),
+}
+
+/// TrenchBroom's keys for selected faces: arrows slide the texture a grid step and Page Up and Page Down turn it 15
+/// degrees. Shift is coarse, two grid steps and 90 degrees, and Ctrl fine, one unit and one degree.
+fn face_texture_key(key: Key, modifiers: egui::Modifiers, grid: f64) -> Option<FaceTextureKey> {
+    let (step, turn) = match (modifiers.shift, modifiers.command) {
+        (false, false) => (grid.max(1.0), 15.0),
+        (true, false) => (2.0 * grid.max(1.0), 90.0),
+        (false, true) => (1.0, 1.0),
+        (true, true) => return None,
+    };
+    Some(match key {
+        Key::ArrowLeft => FaceTextureKey::Slide(DVec2::new(step, 0.0)),
+        Key::ArrowRight => FaceTextureKey::Slide(DVec2::new(-step, 0.0)),
+        Key::ArrowUp => FaceTextureKey::Slide(DVec2::new(0.0, step)),
+        Key::ArrowDown => FaceTextureKey::Slide(DVec2::new(0.0, -step)),
+        Key::PageUp => FaceTextureKey::Turn(turn),
+        Key::PageDown => FaceTextureKey::Turn(-turn),
+        _ => return None,
+    })
+}
+
 fn quarter_turn(key: Key, right: DVec3, ahead: DVec3) -> Option<Action> {
     let (axis, degrees) = match key {
         Key::ArrowLeft => (DVec3::Y, -90.0),
@@ -2172,6 +2215,19 @@ fn quarter_turn(key: Key, right: DVec3, ahead: DVec3) -> Option<Action> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn keys_on_selected_faces_slide_and_turn_the_texture() {
+        let none = egui::Modifiers::NONE;
+        assert_eq!(face_texture_key(Key::ArrowLeft, none, 16.0), Some(FaceTextureKey::Slide(DVec2::new(16.0, 0.0))));
+        assert_eq!(face_texture_key(Key::ArrowDown, egui::Modifiers::SHIFT, 16.0), Some(FaceTextureKey::Slide(DVec2::new(0.0, -32.0))));
+        assert_eq!(face_texture_key(Key::ArrowRight, egui::Modifiers::COMMAND, 16.0), Some(FaceTextureKey::Slide(DVec2::new(-1.0, 0.0))));
+        assert_eq!(face_texture_key(Key::PageUp, none, 16.0), Some(FaceTextureKey::Turn(15.0)));
+        assert_eq!(face_texture_key(Key::PageDown, egui::Modifiers::SHIFT, 16.0), Some(FaceTextureKey::Turn(-90.0)));
+        assert_eq!(face_texture_key(Key::PageUp, egui::Modifiers::COMMAND, 16.0), Some(FaceTextureKey::Turn(1.0)));
+        assert_eq!(face_texture_key(Key::ArrowUp, egui::Modifiers::COMMAND | egui::Modifiers::SHIFT, 16.0), None);
+        assert_eq!(face_texture_key(Key::A, none, 16.0), None);
+    }
 
     #[test]
     fn alt_arrows_turn_about_the_view_axes() {
