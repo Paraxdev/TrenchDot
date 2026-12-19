@@ -100,8 +100,14 @@ impl Scans {
     /// What the project at `root` holds, None while its scan or check runs. Starts a scan unless a result is kept for
     /// the project and no file in it changed since that scan began.
     pub fn get(&mut self, root: &Path) -> Option<Option<Code>> {
-        let shared = self.start(root).0.shared.0.lock().unwrap_or_else(PoisonError::into_inner);
-        (shared.checked == shared.asked).then(|| shared.found.clone()).flatten()
+        loop {
+            // The watcher can answer a check and mark the result stale after start looked, so the result counts only
+            // when it is still fresh under this lock.
+            let shared = self.start(root).0.shared.0.lock().unwrap_or_else(PoisonError::into_inner);
+            if !shared.stale {
+                return (shared.checked == shared.asked).then(|| shared.found.clone()).flatten();
+            }
+        }
     }
 
     /// Like [`Self::get`], waiting for the scan or check to end.
@@ -1252,6 +1258,32 @@ mod tests {
         scans.wait_for_change(castle.path());
         assert_eq!(scans.wait(castle.path()), None, "the watcher saw the change by itself");
         assert_eq!(scans.started, 4);
+    }
+
+    #[test]
+    fn a_lookup_right_after_a_check_never_returns_the_result_the_check_made_stale() {
+        let dir = fresh();
+        let mut scans = Scans::with_interval(Duration::from_millis(20));
+        for round in 0..300 {
+            let script = round % 2 == 0;
+            if script {
+                write(dir.path(), "main.gd", "extends Node\n");
+            } else {
+                std::fs::remove_file(dir.path().join("main.gd")).unwrap();
+            }
+
+            scans.check(dir.path());
+            let start = Instant::now();
+            let found = loop {
+                if let Some(found) = scans.get(dir.path()) {
+                    break found;
+                }
+
+                assert!(start.elapsed() < Duration::from_secs(10), "round {round} got no answer");
+                std::thread::yield_now();
+            };
+            assert_eq!(found.is_some(), script, "round {round}");
+        }
     }
 
     #[test]
