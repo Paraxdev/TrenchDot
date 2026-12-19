@@ -3958,6 +3958,7 @@ fn the_terrain3d_settings_wait_for_the_open_godot_editor_or_a_headless_godot() {
     harness.state_mut().state.trust_project(&root, false);
     harness.run();
     harness.get_by_label(HEADLESS);
+    harness.get_by_label("Close a Godot editor that has this project open first, if its TrenchDot addon is off it would save the old regions back");
     assert!(!disabled(&harness), "a headless Godot rewrites the files");
 
     harness.state_mut().state.prefs.live_link = false;

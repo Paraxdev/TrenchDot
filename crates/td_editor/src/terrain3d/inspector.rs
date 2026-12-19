@@ -208,6 +208,7 @@ fn settings(ui: &mut Ui, state: &mut EditorState, id: NodeId, cache: &std::path:
             "Rewrite the {n} region file with a headless Godot? A backup is kept in the data folder",
             "Rewrite all {n} region files with a headless Godot? A backup is kept in the data folder"
         ));
+        ui.label(tr("Close a Godot editor that has this project open first, if its TrenchDot addon is off it would save the old regions back"));
     } else {
         ui.label(tr_n!(files, "Rewrite the {n} region file?", "Rewrite all {n} region files?"));
     }

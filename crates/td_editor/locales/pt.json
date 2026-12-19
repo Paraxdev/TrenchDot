@@ -2917,6 +2917,7 @@
   "Rewrote {n} region file at region size {size} and vertex spacing {spacing}. Godot uses the new spacing the next time it opens the scene": { "one": "{n} arquivo de região reescrito com tamanho de região {size} e espaçamento dos vértices {spacing}. O Godot usa o novo espaçamento na próxima vez que abrir a cena", "other": "{n} arquivos de região reescritos com tamanho de região {size} e espaçamento dos vértices {spacing}. O Godot usa o novo espaçamento na próxima vez que abrir a cena" },
   "Godot reported: {problems}": "O Godot relatou: {problems}",
   "Rewrite the {n} region file with a headless Godot? A backup is kept in the data folder": { "one": "Reescrever {n} arquivo de região com um Godot sem janela? Um backup fica na pasta de dados", "other": "Reescrever todos os {n} arquivos de região com um Godot sem janela? Um backup fica na pasta de dados" },
+  "Close a Godot editor that has this project open first, if its TrenchDot addon is off it would save the old regions back": "Feche antes um editor do Godot que tenha este projeto aberto. Se o addon do TrenchDot estiver desativado, ele salvaria as regiões antigas de volta",
   "Terrain {name} is drawn without level of detail, the GPU cannot hold it": "O terreno {name} é desenhado sem nível de detalhe, a GPU não consegue armazená-lo",
   "Terrain Level of Detail": "Nível de detalhe do terreno",
   "Toggle Terrain Level of Detail": "Alternar nível de detalhe do terreno",

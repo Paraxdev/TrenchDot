@@ -407,7 +407,9 @@ folder's files like a new one. To refresh those from the folder, delete `manifes
 **Region Size** and **Vertex Spacing** work with Godot closed too, as long as TrenchDot finds the Godot executable.
 Pick the new value, and the Inspector asks "Rewrite all 6 region files with a headless Godot? A backup is kept in the
 data folder". Click **Change Settings** and a headless Godot rewrites every region file within a few seconds, or click
-**Cancel** to keep the old value.
+**Cancel** to keep the old value. TrenchDot starts the headless Godot when nothing answers on the live link, which
+cannot tell a closed Godot from an editor whose TrenchDot addon is off. Close such an editor first, or it saves its old
+regions back over the rewritten files.
 
 ![The Inspector asking to rewrite all 6 region files with a headless Godot, with Change Settings and Cancel under it](../assets/terrain3d/settings-headless.png)
 
