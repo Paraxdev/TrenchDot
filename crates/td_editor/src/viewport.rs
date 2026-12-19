@@ -782,7 +782,10 @@ impl Viewport {
             return Some(Drag::Gizmo { handle, start });
         }
 
-        if !block && let Some(drag) = crate::transform_gizmo::begin(cx.state, &self.camera, self.rect, origin) {
+        if !block
+            && !self.presses_face_drag(origin, modifiers, cx.state)
+            && let Some(drag) = crate::transform_gizmo::begin(cx.state, &self.camera, self.rect, origin)
+        {
             return Some(Drag::Transform(drag));
         }
 
@@ -903,6 +906,22 @@ impl Viewport {
                 Some(Drag::CreateBrush2d { start, depth })
             }
         }
+    }
+
+    /// Whether a press in the 3D view lands on a selected face with the modifiers that push or extrude it, which then
+    /// wins over the transform gizmo drawn on the same spot.
+    fn presses_face_drag(&self, origin: Pos2, modifiers: egui::Modifiers, state: &EditorState) -> bool {
+        if self.camera.kind != ViewKind::Perspective || !modifiers.shift {
+            return false;
+        }
+
+        let Some(h) = picking::pick(state, &self.camera.ray(self.rect, origin)) else { return false };
+        if !is_selected(state, h.node) || h.face.is_none() || state.doc.map.brush(h.node).is_none() {
+            return false;
+        }
+
+        let chord = Chord::new(Button::Drag, modifiers);
+        matches!(selection_drag(&state.prefs.keymap_preset, chord, DragHit::SelectedFace3d), SelectionDrag::PushFace | SelectionDrag::ExtrudeFace)
     }
 
     /// 2D views: a press on a side of the selection resizes it, or with the copy modifiers copies the selection and
@@ -2747,5 +2766,35 @@ mod tests {
         assert!(begin(&mut state, "hammer", 240.0, Modifiers::SHIFT).is_none(), "past the grab zone a selection box starts");
         state.tool = ToolKind::Block;
         assert!(begin(&mut state, "hammer", 228.0, Modifiers::SHIFT).is_none(), "the Block tool draws instead");
+    }
+
+    #[test]
+    fn a_face_push_chord_wins_over_the_transform_gizmo_at_the_brush_center() {
+        use egui::Modifiers;
+        let mut state = EditorState::new(Default::default());
+        let layer = state.doc.map.default_layer();
+        let cube = Brush::from_aabb(&Aabb::new(DVec3::ZERO, DVec3::splat(64.0)), "dev/grey").unwrap();
+        let id = state.doc.map.insert(layer, td_doc::map::NodeKind::Brush(cube));
+        state.doc.select(|_, s| _ = s.nodes.insert(id));
+        let mut view = Viewport::new(ViewKind::Perspective);
+        view.rect = Rect::from_min_size(Pos2::ZERO, Vec2::new(800.0, 600.0));
+        let center = DVec3::splat(32.0);
+        view.camera.look_at(center);
+        let at = view.camera.project(view.rect, center).unwrap();
+        assert!(crate::transform_gizmo::hit(&state, &view.camera, view.rect, at).is_some(), "the gizmo sits under the press");
+
+        let shift_alt = Modifiers { shift: true, alt: true, ..Modifiers::NONE };
+        let shift_command = Modifiers { shift: true, command: true, ..Modifiers::NONE };
+        for (preset, chord, pushes) in [
+            ("trenchbroom", Modifiers::SHIFT, true),
+            ("trenchbroom", shift_command, true),
+            ("trenchbroom", Modifiers::NONE, false),
+            ("hammer", shift_alt, true),
+            ("hammer", Modifiers::SHIFT, false),
+            ("hammer", Modifiers::NONE, false),
+        ] {
+            state.prefs.keymap_preset = preset.into();
+            assert_eq!(view.presses_face_drag(at, chord, &state), pushes, "{preset} {chord:?}");
+        }
     }
 }
