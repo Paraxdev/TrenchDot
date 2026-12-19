@@ -77,6 +77,7 @@ pub const TOOL_KEYS: &[ToolKeyRow] = &[
     row(ToolKind::Polygon, Key::Backspace, NONE, en!("Remove the last corner"), When::PolygonPoint),
     row(ToolKind::Polygon, Key::Escape, NONE, en!("Discard the outline"), When::PolygonPoint),
     row(ToolKind::Clip, Key::Tab, NONE, en!("Switch the kept side: front, back, both"), When::Always),
+    row(ToolKind::Clip, Key::Enter, CTRL, en!("Switch the kept side: front, back, both"), When::Always),
     row(ToolKind::Clip, Key::Enter, NONE, en!("Apply the clip"), When::Always),
     row(ToolKind::Clip, Key::Backspace, NONE, en!("Remove the last point"), When::ClipPoint),
     row(ToolKind::Vertex, Key::Delete, NONE, en!("Delete the selected vertices"), When::VertexSelected),

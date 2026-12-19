@@ -499,7 +499,7 @@ impl ToolSet {
                 }
             }
             ToolKind::Clip => {
-                if ctx.input_mut(|i| i.consume_key(egui::Modifiers::NONE, Key::Tab)) {
+                if ctx.input_mut(|i| i.consume_key(egui::Modifiers::NONE, Key::Tab) || i.consume_key(egui::Modifiers::COMMAND, Key::Enter)) {
                     self.clip.side = Some(match self.clip.side.unwrap_or(ClipSide::Front) {
                         ClipSide::Front => ClipSide::Back,
                         ClipSide::Back => ClipSide::Both,
@@ -3343,6 +3343,18 @@ mod tests {
         let (mut tools, mut state) = tool_key_setup(ToolKind::Clip, When::ClipPoint);
         assert!(!press_chord(&mut tools, &mut state, Key::P, egui::Modifiers::NONE), "P belongs to the Mesh tool");
         assert_eq!(tools.clip.points.len(), 1);
+    }
+
+    #[test]
+    fn ctrl_enter_switches_the_kept_side_like_tab_without_clipping() {
+        use crate::tool_keys::When;
+        let (mut tools, mut state) = tool_key_setup(ToolKind::Clip, When::ClipPoint);
+        let undo_before = state.doc.history.undo_labels().count();
+        assert!(press_chord(&mut tools, &mut state, Key::Enter, egui::Modifiers::COMMAND));
+        assert_eq!(tools.clip.side, Some(ClipSide::Back));
+        assert!(press_chord(&mut tools, &mut state, Key::Tab, egui::Modifiers::NONE));
+        assert_eq!(tools.clip.side, Some(ClipSide::Both));
+        assert_eq!((tools.clip.points.len(), state.doc.history.undo_labels().count()), (1, undo_before));
     }
 
     fn polygon_tools(state: &mut EditorState) -> ToolSet {

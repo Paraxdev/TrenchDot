@@ -157,8 +157,8 @@ leave E free.
 For slopes, ramps and angled walls, press C for the **Clip** tool:
 
 1. Click two or three points along the cut. They snap to the grid, and in 3D they land on the surface you click.
-2. Press Tab to pick what to keep, the front, the back or both halves. The text at the bottom of the view tells you
-   which one is active.
+2. Press Tab to pick what to keep, the front, the back or both halves. Ctrl+Enter does the same, as in TrenchBroom.
+   The text at the bottom of the view tells you which one is active.
 3. Press Enter to cut. Backspace removes the last point if you misclicked.
 
 ![The Clip tool with two points placed in the Front view across the top corner of a box, the cut line shows in the 3D view as well](../assets/brushes/clip-points.png)

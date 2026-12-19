@@ -4074,7 +4074,8 @@ mod tests {
         let prefs = crate::state::Prefs::default();
         let (actions, rows) = key_uses(&prefs, &chord(egui::Modifiers::NONE, Key::Enter));
         assert!(actions.is_empty());
-        assert_eq!(rows.iter().map(|r| r.tool).collect::<Vec<_>>(), [ToolKind::Polygon, ToolKind::Clip, ToolKind::Mesh, ToolKind::Path]);
+        assert_eq!(rows.iter().map(|r| r.tool).collect::<Vec<_>>(), [ToolKind::Polygon, ToolKind::Clip, ToolKind::Mesh, ToolKind::Path, ToolKind::Clip]);
+        assert_eq!(rows.last().map(|r| r.chord()).as_deref(), Some("Ctrl+Enter"), "the clip side key comes after the exact chord");
 
         let (actions, rows) = key_uses(&prefs, &chord(egui::Modifiers::NONE, Key::F20));
         assert!(actions.is_empty() && rows.is_empty());
