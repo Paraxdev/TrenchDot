@@ -544,6 +544,17 @@ fn headless_settings(exe: &Path, request: &SettingsRequest) -> Result<Settings, 
     })
 }
 
+const SEND_THREAD_LOST: &str = "The thread talking to Godot stopped without an answer";
+
+/// The answer waiting in `rx`, or `lost` when the thread that should have sent it died, so the bridge never stays busy.
+fn finished<T>(rx: &Receiver<T>, lost: impl FnOnce() -> T) -> Option<T> {
+    match rx.try_recv() {
+        Ok(answer) => Some(answer),
+        Err(mpsc::TryRecvError::Empty) => None,
+        Err(mpsc::TryRecvError::Disconnected) => Some(lost()),
+    }
+}
+
 /// The regions Godot wrote for an export, or why it did not.
 pub type ExportAnswer = Result<Vec<Loc>, String>;
 
@@ -605,7 +616,7 @@ impl Bridge {
     /// Takes the answer of a finished export and starts the send that waited for it. `poll` does this too, so a caller
     /// that only waits for the send, like the MCP tool, still sees it start.
     fn settle_export(&mut self) {
-        let Some(answer) = self.export_running.as_ref().and_then(|(_, rx)| rx.try_recv().ok()) else { return };
+        let Some(answer) = self.export_running.as_ref().and_then(|(_, rx)| finished(rx, || Err(SEND_THREAD_LOST.to_string()))) else { return };
         let Some((cache, _)) = self.export_running.take() else { return };
         self.exported.push((cache, answer));
         if self.running.is_none()
@@ -630,7 +641,7 @@ impl Bridge {
 
     /// The answer of the settings change that finished, and starts the one that waited.
     pub fn poll_settings(&mut self) -> Option<Result<Settings, String>> {
-        let answer = self.settings_running.as_ref()?.try_recv().ok()?;
+        let answer = finished(self.settings_running.as_ref()?, || Err(SEND_THREAD_LOST.to_string()))?;
         self.settings_running = None;
         if let Some(next) = self.settings_queued.take() {
             self.send_settings(next);
@@ -643,7 +654,7 @@ impl Bridge {
     /// that has it only, the fallback itself works every time.
     pub fn poll(&mut self) -> Option<Outcome> {
         self.settle_export();
-        let mut outcome = self.running.as_ref()?.try_recv().ok()?;
+        let mut outcome = finished(self.running.as_ref()?, || Outcome::failed(Route::Waiting, SEND_THREAD_LOST))?;
         self.running = None;
         if let Some(next) = self.queued.take() {
             self.send(next);
@@ -1052,6 +1063,23 @@ exit 3
         let seen = seen.lock().unwrap();
         assert_eq!(seen.len(), 2);
         assert_eq!(seen[1]["force"].as_bool(), Some(true), "the newer request won");
+    }
+
+    #[test]
+    fn a_send_thread_that_died_ends_the_wait_with_a_failed_outcome() {
+        let mut bridge = Bridge {
+            running: Some(mpsc::channel::<Outcome>().1),
+            settings_running: Some(mpsc::channel::<Result<Settings, String>>().1),
+            export_running: Some((PathBuf::from("cache"), mpsc::channel::<ExportAnswer>().1)),
+            ..Default::default()
+        };
+        assert!(bridge.applying() && bridge.busy());
+
+        let out = bridge.poll().expect("the dead thread answers");
+        assert!(out.unanswered && out.problems == vec![SEND_THREAD_LOST.to_string()], "{out:?}");
+        assert_eq!(bridge.poll_settings(), Some(Err(SEND_THREAD_LOST.to_string())));
+        assert_eq!(bridge.poll_export(), Some((PathBuf::from("cache"), Err(SEND_THREAD_LOST.to_string()))));
+        assert!(!bridge.applying() && !bridge.busy());
     }
 
     #[test]
