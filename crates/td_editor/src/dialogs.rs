@@ -1060,9 +1060,15 @@ impl ShapeDialog {
             ui.label(RichText::new(trf!("The arch is {thickness} u thick at the top", thickness = format!("{crown:.1}"))).weak());
         }
 
-        if self.kind == ShapeKind::Arch && sweep < 180.0 {
-            let rise = arch_rise(span, sweep);
-            ui.label(RichText::new(trf!("The arch rises {height} u", height = format!("{rise:.1}"))).weak());
+        if self.kind == ShapeKind::Arch {
+            ui.horizontal(|ui| {
+                let mut rise = if sweep < 180.0 { shapes::arch_rise(span, sweep) } else { height };
+                ui.label(tr("Rise")).on_hover_text(tr("How high the arch stands above the bottom of its box, linked to the angle"));
+                let field = ui.add(egui::DragValue::new(&mut rise).range(0.0..=height).suffix(" u"));
+                if field.on_hover_text(tr("At half the width or more the arch is a half ellipse as tall as the box")).changed() {
+                    self.angle = shapes::arch_angle_for_rise(span, rise);
+                }
+            });
         }
 
         let (min, max) = (span * 0.5, shapes::arch_radius(span, shapes::ARCH_MIN_ANGLE).max(span * 0.5));
@@ -1373,12 +1379,6 @@ impl ShapeDialog {
         });
         self.open = open;
     }
-}
-
-/// How high an arch under 180 degrees stands above its floor, which is less than its box.
-fn arch_rise(span: f64, sweep: f64) -> f64 {
-    let radius = shapes::arch_radius(span, sweep);
-    radius - radius * (sweep.to_radians() * 0.5).cos()
 }
 
 /// The thickest wall a tunnel along `axis` in `bounds` gets, rounded down to the grid while that leaves at least 1.
@@ -2706,23 +2706,35 @@ mod tests {
     }
 
     #[test]
-    fn the_dialog_shows_how_high_an_arch_under_180_rises() {
-        let source = box_of([0.0, 0.0, 0.0], [192.0, 128.0, 256.0]);
-        let (ctx, mut state, mut time) = (egui::Context::default(), EditorState::new(crate::state::Prefs::default()), 0.0);
-        let block = insert_block(&mut state, &source);
-        state.doc.selection.select_node(block);
-        let rises = |dialog: &mut ShapeDialog, state: &mut EditorState, time: &mut f64| {
-            shape_frame(&ctx, dialog, state, time, vec![]).into_iter().map(|(text, ..)| text).find(|t| t.starts_with("The arch rises"))
+    fn a_typed_arch_rise_sets_the_angle() {
+        let bounds = box_of([0.0, 0.0, 0.0], [192.0, 128.0, 256.0]);
+        let dialog = ShapeDialog { kind: ShapeKind::Arch, angle: 90.0, ..Default::default() };
+        let mut harness =
+            egui_kittest::Harness::builder().with_size(egui::vec2(480.0, 200.0)).build_ui_state(|ui, d: &mut ShapeDialog| d.arch_fields(ui, &bounds), dialog);
+        harness.run();
+        let rise_field = |h: &egui_kittest::Harness<'_, ShapeDialog>| {
+            use egui_kittest::kittest::Queryable;
+            h.get_all_by_role(egui::accesskit::Role::SpinButton).count() - 2
         };
-        let mut dialog = ShapeDialog { open: true, kind: ShapeKind::ArchWall, angle: 90.0, ..Default::default() };
-        assert_eq!(rises(&mut dialog, &mut state, &mut time), None, "an arch wall fills its box");
-        dialog.kind = ShapeKind::Arch;
-        dialog.angle = 180.0;
-        assert_eq!(rises(&mut dialog, &mut state, &mut time), None, "a half ellipse is as tall as its box");
-        dialog.angle = 90.0;
-        assert_eq!(rises(&mut dialog, &mut state, &mut time).as_deref(), Some("The arch rises 39.8 u"));
+        for typed in [32.0, 40.0, 20.5] {
+            let field = rise_field(&harness);
+            type_into_field(&mut harness, field, &typed.to_string());
+            let angle = harness.state().angle;
+            assert!((shapes::arch_rise(192.0, angle) - typed).abs() < 1e-6, "typed {typed}, got {}", shapes::arch_rise(192.0, angle));
+        }
+
+        let field = rise_field(&harness);
+        type_into_field(&mut harness, field, "96");
+        assert_eq!(harness.state().angle, 180.0, "half the width is the half ellipse");
+
+        let (ctx, mut state, mut time) = (egui::Context::default(), EditorState::new(crate::state::Prefs::default()), 0.0);
+        let block = insert_block(&mut state, &bounds);
+        state.doc.selection.select_node(block);
+        let mut dialog = ShapeDialog { open: true, kind: ShapeKind::Arch, angle: 180.0, ..Default::default() };
+        type_into_field(&mut harness, field, "40");
+        dialog.angle = harness.state().angle;
         click_create(&ctx, &mut dialog, &mut state, &mut time);
-        assert!((made_bounds(&state).size().y - arch_rise(192.0, 90.0)).abs() < 1e-6);
+        assert!((made_bounds(&state).size().y - 40.0).abs() < 1e-6, "the made arch rises the typed height");
     }
 
     #[test]

@@ -175,6 +175,16 @@ pub fn arch_angle_for_radius(width: f64, radius: f64) -> f64 {
     2.0 * half.to_degrees()
 }
 
+/// How high a circular arch over `width` that sweeps `angle` degrees stands above its floor.
+pub fn arch_rise(width: f64, angle: f64) -> f64 {
+    width * 0.5 * (angle.to_radians() * 0.25).tan()
+}
+
+/// The sweep in degrees of a circular arch over `width` that rises `rise`, the inverse of [`arch_rise`].
+pub fn arch_angle_for_rise(width: f64, rise: f64) -> f64 {
+    (4.0 * (2.0 * rise.max(0.0) / width.max(1e-6)).atan().to_degrees()).clamp(ARCH_MIN_ANGLE, 180.0)
+}
+
 /// The thickest wall that leaves an arch an opening. A half ellipse stays under 90% of the smaller of its half width
 /// and height, a segmental arch under 90% of how far it rises above the floor.
 pub fn arch_thickness_cap(bounds: &Aabb, angle: f64) -> f64 {
@@ -517,6 +527,19 @@ mod tests {
         }
 
         assert!((arch_angle_for_radius(64.0, 10.0) - 180.0).abs() < 1e-9, "a radius under half the width is the half circle");
+    }
+
+    #[test]
+    fn the_arch_rise_follows_the_angle() {
+        for angle in [10.0, 45.0, 90.0, 179.0] {
+            let radius = arch_radius(64.0, angle);
+            assert!((arch_rise(64.0, angle) - (radius - radius * (angle.to_radians() * 0.5).cos())).abs() < 1e-9);
+            assert!((arch_angle_for_rise(64.0, arch_rise(64.0, angle)) - angle).abs() < 1e-6);
+        }
+
+        assert_eq!(arch_angle_for_rise(64.0, 32.0), 180.0);
+        assert_eq!(arch_angle_for_rise(64.0, 500.0), 180.0);
+        assert_eq!(arch_angle_for_rise(64.0, 0.0), ARCH_MIN_ANGLE);
     }
 
     #[test]
