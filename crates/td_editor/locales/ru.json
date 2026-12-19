@@ -2401,6 +2401,7 @@
   "Welcome to TrenchDot": "Добро пожаловать в TrenchDot",
   "The box height caps the sweep at {angle}°": "Высота рамки ограничивает арку до {angle}°",
   "How high the arch stands above the bottom of its box, linked to the angle": "Высота арки над дном её коробки, связана с углом",
+  "Some pieces have an edge only {edge} u long, a higher rise or fewer segments make them sturdier": "У некоторых частей ребро всего {edge} u, больший подъём или меньше сегментов делают их прочнее",
   "At half the width or more the arch is a half ellipse as tall as the box": "От половины ширины и выше арка становится полуэллипсом высотой с коробку",
   "At least half the span. At 180 the arch is a half ellipse and this shows half the span": "Не меньше половины пролёта. При 180 арка это половина эллипса, и здесь показана половина пролёта",
   "How much of a circle the arch sweeps. At 180 it is a half ellipse as tall as the box, below 180 the box height only caps how high it rises": "Какую часть окружности занимает арка. При 180 это половина эллипса высотой с рамку, ниже 180 высота рамки только ограничивает подъём арки",

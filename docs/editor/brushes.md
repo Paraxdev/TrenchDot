@@ -626,7 +626,7 @@ shapes have options of their own. **Rock** fills the box with a stone:
 | Cylinder, Cone | **Axis** | Stands upright on **Y**. Pick **X** or **Z** to lay it down inside the same box, for pipes, logs or a beam, instead of rotating it afterwards |
 | Arch, Arch Wall | **Angle** | How much of a circle the arch sweeps, 10 to 180 degrees. On an Arch, 180 is a half ellipse as wide and as tall as the box. Below 180 it is a segment of a circle whose ends stand on the bottom corners of the box, so it gets flatter as the angle drops and the box height only caps how high it rises, see [Doorways and tunnel floors](#doorways-and-tunnel-floors). On an Arch Wall the angle shapes the top of the opening, 180 being a half circle. A flat arch thins its wall when it would not leave an opening |
 | | **Radius** | The radius of that circle in map units. It follows the angle, and typing a radius sets the angle, down to half the arch width |
-| Arch | **Rise** | How high the arch stands above the bottom of its box. It follows the angle, and typing a rise sets the angle, so a flat arch can rise a whole number of units. From half the width up the arch is the half ellipse |
+| Arch | **Rise** | How high the arch stands above the bottom of its box. It follows the angle, and typing a rise sets the angle, so a flat arch can rise a whole number of units. From half the width up the arch is the half ellipse. A very flat arch in many segments makes thin pieces, the dialog notes an edge under 4 u |
 | Tunnel | **Profile** | The cross section, **Square**, **Arched** or **Round**, with options for the floor, ceiling, walkways, axis, a bend and a slope. See [Tunnels](tunnels.md) |
 | Rock | **Roughness** | How lumpy the stone is |
 | | **Facets** | Chips flat faces into it |

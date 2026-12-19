@@ -2401,6 +2401,7 @@
   "Welcome to TrenchDot": "TrenchDotへようこそ",
   "The box height caps the sweep at {angle}°": "ボックスの高さによりアーチの角度は {angle}° までに制限されます",
   "How high the arch stands above the bottom of its box, linked to the angle": "ボックスの底からアーチが立ち上がる高さ。角度と連動します",
+  "Some pieces have an edge only {edge} u long, a higher rise or fewer segments make them sturdier": "一部のピースの辺が {edge} u しかありません。上昇を高くするかセグメントを減らすと丈夫になります",
   "At half the width or more the arch is a half ellipse as tall as the box": "幅の半分以上では、アーチはボックスと同じ高さの半楕円になります",
   "At least half the span. At 180 the arch is a half ellipse and this shows half the span": "最小値はスパンの半分です。180 ではアーチは半楕円になり、スパンの半分を表示します",
   "How much of a circle the arch sweeps. At 180 it is a half ellipse as tall as the box, below 180 the box height only caps how high it rises": "アーチが描く円の角度です。180 ではボックスと同じ高さの半楕円になり、180 未満ではボックスの高さは立ち上がりの上限にだけ使われます",

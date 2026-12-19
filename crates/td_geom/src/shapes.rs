@@ -222,6 +222,15 @@ pub fn arch(bounds: &Aabb, segments: usize, thickness: f64, angle: f64, material
     arch_quads(bounds, segments, thickness, angle).into_iter().filter_map(|quad| arch_brush(quad, bounds, material)).collect()
 }
 
+/// The shortest edge of any piece's cross section in [`arch`], which gets small on a flat arch cut into many pieces.
+pub fn arch_shortest_edge(bounds: &Aabb, segments: usize, thickness: f64, angle: f64) -> f64 {
+    arch_quads(bounds, segments, thickness, angle)
+        .iter()
+        .flat_map(|[o0, o1, i0, i1]| [o0.distance(*o1), i0.distance(*i1), o0.distance(*i0), o1.distance(*i1)])
+        .filter(|d| *d > 1e-9)
+        .fold(f64::INFINITY, f64::min)
+}
+
 /// The cross section of each segment of [`arch`], its two outer corners then its two inner ones.
 fn arch_quads(bounds: &Aabb, segments: usize, thickness: f64, angle: f64) -> Vec<[DVec2; 4]> {
     let segments = segments.max(1);
@@ -527,6 +536,16 @@ mod tests {
         }
 
         assert!((arch_angle_for_radius(64.0, 10.0) - 180.0).abs() < 1e-9, "a radius under half the width is the half circle");
+    }
+
+    #[test]
+    fn a_flat_arch_in_many_pieces_has_short_edges() {
+        let bounds = Aabb::new(DVec3::ZERO, DVec3::new(128.0, 96.0, 32.0));
+        assert!((arch_shortest_edge(&bounds, 16, 16.0, 10.0) - arch_thickness(&bounds, 10.0, 16.0)).abs() < 1e-6, "the capped wall");
+        let (many, few) = (arch_shortest_edge(&bounds, 16, 16.0, 45.0), arch_shortest_edge(&bounds, 4, 16.0, 45.0));
+        assert!(many < 4.0 && few > many * 3.0, "{many} {few}");
+        assert!(arch_shortest_edge(&bounds, 8, 16.0, 180.0) > 16.0 - 1e-6);
+        assert!(arch_shortest_edge(&bounds, 8, 1e6, 180.0).is_finite(), "a solid half ellipse");
     }
 
     #[test]

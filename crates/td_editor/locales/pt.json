@@ -2401,6 +2401,7 @@
   "Welcome to TrenchDot": "Boas-vindas ao TrenchDot",
   "The box height caps the sweep at {angle}°": "A altura da caixa limita o arco a {angle}°",
   "How high the arch stands above the bottom of its box, linked to the angle": "Altura do arco acima do fundo da sua caixa, ligada ao ângulo",
+  "Some pieces have an edge only {edge} u long, a higher rise or fewer segments make them sturdier": "Algumas peças têm uma aresta de só {edge} u, mais subida ou menos segmentos as tornam mais robustas",
   "At half the width or more the arch is a half ellipse as tall as the box": "A partir de metade da largura, o arco é uma meia elipse tão alta quanto a caixa",
   "At least half the span. At 180 the arch is a half ellipse and this shows half the span": "Pelo menos metade do vão. Em 180 o arco é meia elipse e aqui aparece metade do vão",
   "How much of a circle the arch sweeps. At 180 it is a half ellipse as tall as the box, below 180 the box height only caps how high it rises": "Quanto de um círculo o arco percorre. Em 180 é meia elipse tão alta quanto a caixa, abaixo de 180 a altura da caixa só limita o quanto ele sobe",

@@ -701,6 +701,9 @@ struct Made {
 /// A shape past this many triangles gets its count shown as a warning.
 const HEAVY_TRIANGLES: usize = 10_000;
 
+/// An arch piece with an edge shorter than this gets a note, such slivers are fiddly to select and clip.
+const THIN_ARCH_EDGE: f64 = 4.0;
+
 /// Every setting the generated shape depends on, so it is only rebuilt when one of them changes.
 type ShapeKey = (ShapeKind, usize, f64, usize, bool, bool, shapes::Axis, TextShape, Rock, Aabb, String, (Option<f64>, Option<shapes::Tunnel>));
 
@@ -1069,6 +1072,11 @@ impl ShapeDialog {
                     self.angle = shapes::arch_angle_for_rise(span, rise);
                 }
             });
+            let edge = shapes::arch_shortest_edge(bounds, self.sides, self.thickness_in(bounds), self.angle);
+            if edge < THIN_ARCH_EDGE {
+                let edge = format!("{edge:.1}");
+                ui.label(RichText::new(trf!("Some pieces have an edge only {edge} u long, a higher rise or fewer segments make them sturdier", edge)).weak());
+            }
         }
 
         let (min, max) = (span * 0.5, shapes::arch_radius(span, shapes::ARCH_MIN_ANGLE).max(span * 0.5));
@@ -3325,6 +3333,19 @@ mod tests {
         state.doc.selection.select_node(block);
         dialog.open = true;
         (0..2).flat_map(|_| shape_frame(&ctx, dialog, &mut state, &mut time, vec![])).map(|(text, ..)| text).collect()
+    }
+
+    #[test]
+    fn a_flat_arch_notes_its_thin_pieces() {
+        let thin = |texts: &[String]| texts.iter().find(|t| t.starts_with("Some pieces have an edge only")).cloned();
+        let source = box_of([0.0, 0.0, 0.0], [128.0, 96.0, 32.0]);
+        let mut dialog = ShapeDialog { kind: ShapeKind::Arch, angle: 10.0, sides: 16, ..Default::default() };
+        let note = thin(&shape_texts(&mut dialog, &source));
+        assert_eq!(note.as_deref(), Some("Some pieces have an edge only 2.5 u long, a higher rise or fewer segments make them sturdier"));
+        dialog.angle = 90.0;
+        assert_eq!(thin(&shape_texts(&mut dialog, &source)), None);
+        dialog.angle = 180.0;
+        assert_eq!(thin(&shape_texts(&mut dialog, &source)), None);
     }
 
     #[test]
